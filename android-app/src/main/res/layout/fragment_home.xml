@@ -25,7 +25,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
+            android:background="@drawable/bg_nav_bar"
             android:elevation="@dimen/elevation_nav"
+            android:paddingTop="8dp"
+            android:paddingBottom="6dp"
+            app:itemPaddingBottom="8dp"
+            app:itemPaddingTop="10dp"
             app:labelVisibilityMode="labeled"
             app:menu="@menu/bottom_nav" />
 

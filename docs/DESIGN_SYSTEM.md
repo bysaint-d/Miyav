@@ -19,7 +19,7 @@ The brief suggested `#858D85` for secondary text. On the cream background it rea
 ## Where the tokens live
 
 - Desktop: `desktop-app/src/main/resources/az/miyav/desktop/miyav.css`, as looked-up colours on `.root` (`-miyav-primary`, `-miyav-mint`, ...). Components only reference tokens.
-- Android: `android-app/src/main/res/values/colors.xml`. Existing resource names are kept so layouts did not change; `brand_coral` is the primary action colour.
+- Android: `android-app/src/main/res/values/colors.xml` and `themes.xml`. Names stay stable so screens share one palette. `brand_coral` is Deep Forest `#183D32`, `bg_app` is warm cream `#F7F5EF`, `pastel_mint` is `#DDEBE1`, and `text_primary` is charcoal `#242923`. Buttons, cards, navigation, inputs, chips, and progress indicators read those tokens.
 - Expo: `src/design/tokens.ts` in the Expo project (`lightColors`, `darkColors`).
 
 ## Shapes and spacing

@@ -9,12 +9,12 @@ subprojects { project ->
             return
         }
         project.java {
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
+            sourceCompatibility = project.path == ":university-oop" ? JavaVersion.VERSION_21 : JavaVersion.VERSION_17
+            targetCompatibility = project.path == ":university-oop" ? JavaVersion.VERSION_21 : JavaVersion.VERSION_17
         }
         project.tasks.withType(JavaCompile).configureEach {
             options.encoding = "UTF-8"
-            options.release = 17
+            options.release = project.path == ":university-oop" ? 21 : 17
         }
         project.dependencies {
             testImplementation libs.junit.jupiter

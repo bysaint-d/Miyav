@@ -35,6 +35,9 @@ public class InboxFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentInboxBinding.inflate(inflater, container, false);
         binding.toolbar.setNavigationOnClickListener(view -> Ui.nav(this).popBackStack());
+        if (getParentFragment() instanceof HomeFragment) {
+            binding.toolbar.setNavigationIcon(null);
+        }
         adapter = new Adapter(conversation -> Ui.openChat(this, conversation.id().toString(), null,
                 conversation.otherUserId().toString(), conversation.otherName()));
         binding.itemList.setLayoutManager(new LinearLayoutManager(requireContext()));

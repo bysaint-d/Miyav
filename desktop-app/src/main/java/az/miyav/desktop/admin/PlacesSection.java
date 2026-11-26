@@ -16,6 +16,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -89,7 +91,7 @@ public final class PlacesSection extends AdminSection {
         };
         search.setPromptText(text("console.places_search"));
         search.textProperty().addListener((observable, before, now) -> render());
-        kindFilter.getItems().setAll(null, Place.Kind.VET, Place.Kind.PET_SHOP);
+        kindFilter.getItems().setAll(filterKinds());
         kindFilter.setConverter(kinds);
         kindFilter.getSelectionModel().select(Place.Kind.VET);
         kindFilter.setOnAction(event -> render());
@@ -111,7 +113,7 @@ public final class PlacesSection extends AdminSection {
         VBox.setVgrow(list, Priority.ALWAYS);
         VBox left = new VBox(10, Components.row(8, search, kindFilter), Components.row(8, showHidden, Components.spacer(), create), list);
 
-        kind.getItems().setAll(Place.Kind.VET, Place.Kind.PET_SHOP);
+        kind.getItems().setAll(Place.Kind.values());
         kind.setConverter(kinds);
         hours.setPromptText("Mo-Fr 09:00-19:00; Sa 10:00-16:00");
         coordinates.setPromptText("40.40930, 49.86710");
@@ -227,6 +229,13 @@ public final class PlacesSection extends AdminSection {
             edit(saved);
             formStatus.setText(text("places.saved"));
         }, code -> formStatus.setText(text(code)));
+    }
+
+    private static List<Place.Kind> filterKinds() {
+        List<Place.Kind> kinds = new ArrayList<>();
+        kinds.add(null);
+        kinds.addAll(Arrays.asList(Place.Kind.values()));
+        return kinds;
     }
 
     private final class PlaceCell extends ListCell<Place> {

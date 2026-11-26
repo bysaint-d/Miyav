@@ -53,6 +53,7 @@ public class DiscoverFragment extends Fragment {
     private WalkListingAdapter walks;
     private boolean walkMode;
     private int walkOffset;
+    private String helloName;
     private PetFilters filters = PetFilters.NONE;
     private final ActivityResultLauncher<String[]> permission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::onPermission);
@@ -141,6 +142,8 @@ public class DiscoverFragment extends Fragment {
                 Ui.nav(this).navigate(walkMode ? R.id.action_global_walk_editor : R.id.action_home_to_editor);
             }
         });
+        binding.nearMeCard.setOnClickListener(view -> openTab(R.id.tab_walk));
+        binding.placesCard.setOnClickListener(view -> openTab(R.id.tab_vets));
         binding.favoritesButton.setOnClickListener(view -> Ui.nav(this).navigate(R.id.action_global_favorites));
         binding.messagesButton.setOnClickListener(view -> {
             if (Gate.require(this, ProtectedAction.SEND_MESSAGE)) {
@@ -155,6 +158,41 @@ public class DiscoverFragment extends Fragment {
     public void onResume() {
         super.onResume();
         refreshUnread();
+        refreshHello();
+    }
+
+    private void openTab(int itemId) {
+        if (getParentFragment() instanceof HomeFragment home) {
+            home.openTab(itemId);
+        }
+    }
+
+    /** Uses the signed-in member's real name when the profile is already available. */
+    private void refreshHello() {
+        if (binding == null) {
+            return;
+        }
+        if (!Ui.app(this).auth().signedIn()) {
+            helloName = null;
+            bindGreeting();
+            return;
+        }
+        if (helloName != null) {
+            bindGreeting();
+            return;
+        }
+        Ui.run(this, () -> {
+            var app = Ui.app(this);
+            return app.userService().current(app.auth().requireSession());
+        }, user -> {
+            String name = user.fullName() == null ? "" : user.fullName().trim();
+            int space = name.indexOf(' ');
+            helloName = space > 0 ? name.substring(0, space) : name;
+            if (binding != null) {
+                bindGreeting();
+            }
+        }, code -> {
+        });
     }
 
     /** Red dot on the chat button when someone wrote and the chat was not opened yet. */
@@ -189,8 +227,18 @@ public class DiscoverFragment extends Fragment {
         super.onDestroyView();
     }
 
+    private void bindGreeting() {
+        if (helloName != null && !helloName.isEmpty()) {
+            binding.greetingView.setText(getString(R.string.home_hello, helloName));
+            binding.greetingHint.setText(walkMode ? R.string.walks_greeting : R.string.home_greeting);
+        } else {
+            binding.greetingView.setText(walkMode ? R.string.walks_greeting : R.string.home_greeting);
+            binding.greetingHint.setText(R.string.brand_tagline);
+        }
+    }
+
     private void applyMode() {
-        binding.greetingView.setText(walkMode ? R.string.walks_greeting : R.string.home_greeting);
+        bindGreeting();
         binding.petList.setAdapter(walkMode ? walks : adapter);
         binding.searchLayout.setVisibility(walkMode ? View.GONE : View.VISIBLE);
         binding.nearbyChip.setVisibility(walkMode ? View.GONE : View.VISIBLE);

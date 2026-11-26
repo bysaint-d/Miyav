@@ -60,8 +60,10 @@ public class HomeFragment extends Fragment {
         binding.bottomNav.setOnItemReselectedListener(item -> {
         });
         binding.walkButton.setOnClickListener(view -> {
-            view.animate().scaleX(0.9f).scaleY(0.9f).setDuration(90).withEndAction(() ->
-                    view.animate().scaleX(1f).scaleY(1f).setInterpolator(new OvershootInterpolator()).setDuration(220).start()).start();
+            if (motion()) {
+                view.animate().scaleX(0.9f).scaleY(0.9f).setDuration(90).withEndAction(() ->
+                        view.animate().scaleX(1f).scaleY(1f).setInterpolator(new OvershootInterpolator()).setDuration(220).start()).start();
+            }
             binding.bottomNav.setSelectedItemId(R.id.tab_walk);
         });
         boolean signedIn = Ui.app(this).auth().signedIn();
@@ -167,7 +169,12 @@ public class HomeFragment extends Fragment {
         app.auth().takePending();
         switch (action.action()) {
             case CREATE_LISTING -> Ui.nav(this).navigate(R.id.action_home_to_editor);
-            case MANAGE_LISTINGS -> binding.bottomNav.setSelectedItemId(R.id.tab_my_jobs);
+            case MANAGE_LISTINGS -> {
+                Bundle jobs = new Bundle();
+                jobs.putString("tab", MyWalksFragment.TAB_REQUESTS);
+                Ui.nav(this).navigate(R.id.action_global_my_walks, jobs);
+            }
+            case PAY -> Ui.nav(this).navigate(R.id.action_global_cover);
             case APPLICATIONS -> Ui.nav(this).navigate(R.id.action_global_applications);
             case WALK -> binding.bottomNav.setSelectedItemId(R.id.tab_walk);
             case EDIT_PROFILE -> binding.bottomNav.setSelectedItemId(R.id.tab_profile);
@@ -185,9 +192,25 @@ public class HomeFragment extends Fragment {
         Ui.nav(this).navigate(R.id.action_home_to_detail, args);
     }
 
+    /** Opens a main tab from a child screen, such as the NearMe card on the home board. */
+    void openTab(int itemId) {
+        if (binding != null) {
+            binding.bottomNav.setSelectedItemId(itemId);
+        }
+    }
+
+    private boolean motion() {
+        return android.animation.ValueAnimator.areAnimatorsEnabled();
+    }
+
     private void highlightWalk(boolean selected) {
         float scale = selected ? 1.08f : 1f;
-        binding.walkButton.animate().scaleX(scale).scaleY(scale).setDuration(200).start();
+        if (motion()) {
+            binding.walkButton.animate().scaleX(scale).scaleY(scale).setDuration(200).start();
+        } else {
+            binding.walkButton.setScaleX(scale);
+            binding.walkButton.setScaleY(scale);
+        }
         binding.walkButton.setElevation(getResources().getDimension(R.dimen.elevation_fab) * (selected ? 1.4f : 1f));
     }
 
@@ -244,7 +267,7 @@ public class HomeFragment extends Fragment {
         } else if (itemId == R.id.tab_walk) {
             return signedIn ? new WalkFragment() : GuestGateFragment.of(ProtectedAction.WALK);
         } else if (itemId == R.id.tab_my_jobs) {
-            return signedIn ? MyWalksFragment.asTab() : GuestGateFragment.of(ProtectedAction.MANAGE_LISTINGS);
+            return signedIn ? new InboxFragment() : GuestGateFragment.of(ProtectedAction.SEND_MESSAGE);
         } else if (itemId == R.id.tab_profile) {
             return signedIn ? new ProfileFragment() : new GuestProfileFragment();
         }
@@ -269,7 +292,7 @@ public class HomeFragment extends Fragment {
         boolean changed = false;
         for (Fragment fragment : tabs.getFragments()) {
             if (isTab(fragment) && fragment.isHidden() && !(fragment instanceof DiscoverFragment)
-                    && !(fragment instanceof PlacesFragment) && signedIn == (fragment instanceof GuestTab)) {
+                    && signedIn == (fragment instanceof GuestTab)) {
                 transaction.remove(fragment);
                 changed = true;
             }

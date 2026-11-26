@@ -20,15 +20,13 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * "Gəzintilərim": where every walk stands from the member's side. Agreed walks, the offers they sent with the
- * owner's answer, and their own requests with the number of offers waiting for a decision.
+ * "Gəzintilərim", opened from the Walk tab. Agreed walks, offers sent, and the member's own requests.
  */
 public class MyWalksFragment extends Fragment {
     static final String ARG_TAB = "tab";
     static final String TAB_AGREED = "agreed";
     static final String TAB_OFFERS = "offers";
     static final String TAB_REQUESTS = "requests";
-    private static final String ARG_HOME_TAB = "homeTab";
     private static final String STATE_TAB = "my_walks_tab";
     private FragmentMyWalksBinding binding;
     private WalkListingAdapter adapter;
@@ -39,16 +37,6 @@ public class MyWalksFragment extends Fragment {
         Bundle args = new Bundle();
         args.putString(ARG_TAB, tab);
         Ui.nav(from).navigate(R.id.action_global_my_walks, args);
-    }
-
-    /** "İşlərim" in the bottom navigation: no back arrow, opens on the jobs the member posted. */
-    static MyWalksFragment asTab() {
-        MyWalksFragment fragment = new MyWalksFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_TAB, TAB_REQUESTS);
-        args.putBoolean(ARG_HOME_TAB, true);
-        fragment.setArguments(args);
-        return fragment;
     }
 
     @Nullable
@@ -64,12 +52,7 @@ public class MyWalksFragment extends Fragment {
                 default -> R.id.tabAgreed;
             };
         }
-        if (getArguments() != null && getArguments().getBoolean(ARG_HOME_TAB, false)) {
-            binding.toolbar.setNavigationIcon(null);
-            binding.toolbar.setTitle(R.string.nav_my_jobs);
-        } else {
-            binding.toolbar.setNavigationOnClickListener(view -> Ui.nav(this).popBackStack());
-        }
+        binding.toolbar.setNavigationOnClickListener(view -> Ui.nav(this).popBackStack());
         adapter = new WalkListingAdapter(Ui.app(this), this::openWalk);
         binding.walkList.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         binding.walkList.setAdapter(adapter);

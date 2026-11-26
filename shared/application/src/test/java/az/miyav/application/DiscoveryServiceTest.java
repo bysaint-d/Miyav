@@ -63,7 +63,7 @@ class DiscoveryServiceTest {
 
     @Test
     void invalidFiltersAreRejectedBeforeAnyQuery() {
-        assertThrows(ValidationException.class, () -> discovery.discover(null, new PetQuery(null, "Gəncə", "", 20, 0)));
+        assertThrows(ValidationException.class, () -> discovery.discover(null, new PetQuery(null, "Paris", "", 20, 0)));
         assertThrows(ValidationException.class, () -> discovery.discover(null, new PetQuery(null, "", "", 500, 0)));
         assertThrows(ValidationException.class, () -> discovery.near(null, 10, 10, 25, PetQuery.firstPage()));
         verifyNoInteractions(catalog);

@@ -48,7 +48,14 @@ public final class MyListingsPage extends UserPage {
     private static final Map<String, double[]> CITY_CENTRES = Map.of(
             "Bakı", new double[]{40.4093, 49.8671},
             "Sumqayıt", new double[]{40.5897, 49.6686},
-            "Abşeron", new double[]{40.4483, 49.7550});
+            "Abşeron", new double[]{40.4483, 49.7550},
+            "Gəncə", new double[]{40.6828, 46.3606},
+            "Mingəçevir", new double[]{40.7700, 47.0489},
+            "Şəki", new double[]{41.1919, 47.1706},
+            "Quba", new double[]{41.3611, 48.5134},
+            "Lənkəran", new double[]{38.7540, 48.8506},
+            "Şirvan", new double[]{39.9317, 48.9203},
+            "Naxçıvan", new double[]{39.2089, 45.4122});
     private final ListView<Pet> listings = new ListView<>();
     private final Map<String, Image> thumbs = new ConcurrentHashMap<>();
     private final Label editorTitle = Components.label("", "card-title");
@@ -117,7 +124,7 @@ public final class MyListingsPage extends UserPage {
         gender.setConverter(converter(value -> text("gender." + value.databaseValue())));
         vaccination.getItems().setAll(Vaccination.values());
         vaccination.setConverter(converter(value -> text("vaccination." + value.databaseValue())));
-        city.getItems().setAll("Bakı", "Sumqayıt", "Abşeron");
+        city.getItems().setAll(az.miyav.domain.location.Cities.ALL);
         years.setEditable(true);
         months.setEditable(true);
         years.setPrefWidth(90);

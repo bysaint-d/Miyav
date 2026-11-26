@@ -74,6 +74,8 @@ public class ProfileFragment extends Fragment {
         binding.earningsCard.setOnClickListener(view -> Ui.nav(this).navigate(R.id.action_global_wallet));
         binding.walletButton.setOnClickListener(view -> Ui.nav(this).navigate(R.id.action_global_wallet));
         binding.applicationsButton.setOnClickListener(view -> Ui.nav(this).navigate(R.id.action_global_applications));
+        binding.matingButton.setOnClickListener(view -> Ui.nav(this).navigate(R.id.action_global_mating));
+        binding.coverButton.setOnClickListener(view -> Ui.nav(this).navigate(R.id.action_global_cover));
         binding.supportButton.setOnClickListener(view ->
                 Contact.whatsApp(requireContext(), SUPPORT_WHATSAPP, getString(R.string.profile_support_message)));
         binding.newListingButton.setOnClickListener(view -> Ui.nav(this).navigate(showWalks

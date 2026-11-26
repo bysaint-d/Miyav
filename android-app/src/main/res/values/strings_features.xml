@@ -203,4 +203,12 @@
     <string name="chat_event_cancelled">✖ Walk cancelled</string>
     <string name="chat_event_completed">🏁 Walk completed</string>
     <string name="chat_offer_accepted_badge">✓ Accepted</string>
+    <string name="live_waiting">Walker has not started yet. This updates every 15 seconds.</string>
+    <string name="live_here">Walker is here: %1$.5f, %2$.5f. Tap to open the map.</string>
+    <string name="cover_title">Pay for the walk</string>
+    <string name="cover_body">Send the agreed amount to MIYAV by M10 or card. When MIYAV pays the walker, it keeps a 10% commission. An administrator confirms the transfer.</string>
+    <string name="cover_empty">No agreed walk to pay yet. If you walk pets, your earnings are in Profile. Your own listings are under Walk, on My walks.</string>
+    <string name="cover_pay">Pay %1$s ₼ by %2$s</string>
+    <string name="cover_sent">Payment recorded. Waiting for confirmation.</string>
+    <string name="cover_copied">Number copied.</string>
 </resources>

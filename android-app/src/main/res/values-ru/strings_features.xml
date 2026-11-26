@@ -186,4 +186,12 @@
     <string name="chat_event_cancelled">✖ Прогулка отменена</string>
     <string name="chat_event_completed">🏁 Прогулка завершена</string>
     <string name="chat_offer_accepted_badge">✓ Принято</string>
+    <string name="live_waiting">Выгульщик ещё не начал. Обновление каждые 15 секунд.</string>
+    <string name="live_here">Выгульщик здесь: %1$.5f, %2$.5f. Нажмите, чтобы открыть карту.</string>
+    <string name="cover_title">Оплата прогулки</string>
+    <string name="cover_body">Переведите согласованную сумму MIYAV через M10 или на карту. Когда MIYAV платит выгульщику, удерживается комиссия 10%. Перевод подтверждает администратор.</string>
+    <string name="cover_empty">Нет согласованной прогулки для оплаты. Если вы выгуливаете, заработок в Профиле. Свои объявления — во вкладке Прогулка, кнопка «Мои прогулки».</string>
+    <string name="cover_pay">%1$s ₼ · %2$s</string>
+    <string name="cover_sent">Оплата записана. Ждём подтверждения.</string>
+    <string name="cover_copied">Номер скопирован.</string>
 </resources>

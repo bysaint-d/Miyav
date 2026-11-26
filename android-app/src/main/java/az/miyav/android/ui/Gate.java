@@ -49,6 +49,7 @@ final class Gate {
             case NOTIFICATIONS -> R.string.guest_action_notifications;
             case WALK -> R.string.guest_action_walk;
             case OFFER_WALK -> R.string.guest_action_offer_walk;
+            case PAY -> R.string.guest_action_pay;
             case CHANGE_PASSWORD -> R.string.guest_action_change_password;
             case ADMIN -> R.string.guest_action_admin;
         };

@@ -145,6 +145,32 @@
         app:popEnterAnim="@anim/pop_in"
         app:popExitAnim="@anim/pop_out" />
 
+    <action
+        android:id="@+id/action_global_cover"
+        app:destination="@id/coverFragment"
+        app:enterAnim="@anim/slide_in"
+        app:exitAnim="@anim/slide_out"
+        app:popEnterAnim="@anim/pop_in"
+        app:popExitAnim="@anim/pop_out" />
+
+    <fragment
+        android:id="@+id/coverFragment"
+        android:name="az.miyav.android.ui.CoverFragment"
+        android:label="@string/cover_title" />
+
+    <action
+        android:id="@+id/action_global_mating"
+        app:destination="@id/matingFragment"
+        app:enterAnim="@anim/slide_in"
+        app:exitAnim="@anim/slide_out"
+        app:popEnterAnim="@anim/pop_in"
+        app:popExitAnim="@anim/pop_out" />
+
+    <fragment
+        android:id="@+id/matingFragment"
+        android:name="az.miyav.android.ui.MatingFragment"
+        android:label="@string/mating_title" />
+
     <fragment
         android:id="@+id/walletFragment"
         android:name="az.miyav.android.ui.WalletFragment"

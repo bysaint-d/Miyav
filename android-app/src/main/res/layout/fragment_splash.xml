@@ -11,7 +11,7 @@
         android:layout_gravity="center"
         android:alpha="0"
         android:background="@drawable/bg_round_surface"
-        android:backgroundTint="@color/pastel_peach" />
+        android:backgroundTint="@color/pastel_mint" />
 
     <ImageView
         android:id="@+id/logoView"
@@ -36,11 +36,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:alpha="0"
-            android:fontFamily="sans-serif-black"
-            android:letterSpacing="0.3"
+            android:fontFamily="serif"
+            android:letterSpacing="0.18"
             android:text="@string/app_name"
             android:textColor="@color/brand_coral"
-            android:textSize="34sp" />
+            android:textSize="40sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/taglineView"

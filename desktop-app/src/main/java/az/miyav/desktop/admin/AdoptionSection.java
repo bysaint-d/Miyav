@@ -10,7 +10,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
@@ -236,14 +238,15 @@ public final class AdoptionSection extends AdminSection {
     }
 
     private void moderate(Stage stage, Runnable action) {
-        context.load(() -> {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, text("console.confirm_moderate"), ButtonType.OK, ButtonType.CANCEL);
+        alert.showAndWait().filter(ButtonType.OK::equals).ifPresent(choice -> context.load(() -> {
             action.run();
             return Boolean.TRUE;
         }, done -> {
             stage.close();
             context.status(text("console.saved"));
             refresh();
-        });
+        }));
     }
 
     private void renderApplications(List<AdoptionApplication> list) {

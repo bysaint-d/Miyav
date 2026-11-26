@@ -12,60 +12,76 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_xl"
-        android:paddingTop="@dimen/space_lg"
-        android:paddingEnd="@dimen/space_md">
+        android:paddingTop="@dimen/space_xl"
+        android:paddingEnd="@dimen/space_lg">
 
-        <ImageView
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="@dimen/space_md"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_mark" />
-
-        <TextView
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/nav_listings"
-            android:textAppearance="@style/TextAppearance.Miyav.Title"
-            android:textSize="@dimen/discover_title_size" />
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.16"
+                android:text="@string/app_name"
+                android:textAllCaps="true"
+                android:textColor="@color/brand_coral"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/greetingView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textAppearance="@style/TextAppearance.Miyav.Title"
+                android:textSize="@dimen/discover_title_size" />
+
+            <TextView
+                android:id="@+id/greetingHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/brand_tagline"
+                android:textAppearance="@style/TextAppearance.Miyav.Caption" />
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/favoritesButton"
             android:layout_width="@dimen/discover_action_size"
             android:layout_height="@dimen/discover_action_size"
-            android:layout_marginEnd="@dimen/discover_action_gap"
-            android:background="@drawable/bg_map_card"
+            android:layout_marginStart="@dimen/space_sm"
+            android:background="@drawable/bg_round_surface"
             android:contentDescription="@string/favorites_title"
-            android:elevation="2dp"
+            android:elevation="1dp"
             android:src="@drawable/ic_heart"
             app:tint="@color/brand_coral" />
 
         <FrameLayout
             android:layout_width="@dimen/discover_action_size"
             android:layout_height="@dimen/discover_action_size"
-            android:layout_marginEnd="@dimen/discover_action_gap">
+            android:layout_marginStart="@dimen/discover_action_gap">
 
             <ImageButton
                 android:id="@+id/messagesButton"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/bg_map_card"
+                android:background="@drawable/bg_round_surface"
                 android:contentDescription="@string/action_messages"
-                android:elevation="2dp"
+                android:elevation="1dp"
                 android:src="@drawable/ic_chat"
                 app:tint="@color/brand_coral" />
 
             <View
                 android:id="@+id/messagesDot"
-                android:layout_width="12dp"
-                android:layout_height="12dp"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
                 android:layout_gravity="top|end"
-                android:layout_margin="6dp"
+                android:layout_margin="8dp"
                 android:background="@drawable/bg_unread_dot"
-                android:elevation="3dp"
+                android:elevation="2dp"
                 android:visibility="gone" />
         </FrameLayout>
 
@@ -73,21 +89,100 @@
             android:id="@+id/notificationsButton"
             android:layout_width="@dimen/discover_action_size"
             android:layout_height="@dimen/discover_action_size"
-            android:background="@drawable/bg_map_card"
+            android:layout_marginStart="@dimen/discover_action_gap"
+            android:background="@drawable/bg_round_surface"
             android:contentDescription="@string/action_notifications"
-            android:elevation="2dp"
+            android:elevation="1dp"
             android:src="@drawable/ic_bell"
             app:tint="@color/brand_coral" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/greetingView"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_xl"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="@dimen/space_lg"
         android:layout_marginEnd="@dimen/space_xl"
-        android:textAppearance="@style/TextAppearance.Miyav.Caption" />
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/nearMeCard"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:layout_weight="1.35"
+            android:clickable="true"
+            android:contentDescription="@string/nav_walk"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/brand_coral"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="112dp"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.12"
+                    android:text="@string/nav_walk"
+                    android:textAllCaps="true"
+                    android:textColor="@color/pastel_mint"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/walk_subtitle"
+                    android:textColor="@color/text_on_brand"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/placesCard"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:contentDescription="@string/places_title"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/pastel_mint"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="112dp"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_vet"
+                    app:tint="@color/brand_coral" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/places_title"
+                    android:textColor="@color/brand_coral"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/modeGroup"

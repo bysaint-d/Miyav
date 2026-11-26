@@ -74,7 +74,7 @@ public final class ProfilePage extends UserPage {
         VBox identity = new VBox(8, avatar, email, changePhoto);
         identity.setAlignment(Pos.TOP_CENTER);
 
-        city.getItems().setAll(new ArrayList<>(List.of("Bakı", "Sumqayıt", "Abşeron")));
+        city.getItems().setAll(new ArrayList<>(az.miyav.domain.location.Cities.ALL));
         city.setOnAction(event -> fillDistricts(city.getValue(), ""));
         fullName.setPromptText(text("auth.full_name"));
         phone.setPromptText("+994 50 123 45 67");
@@ -121,8 +121,20 @@ public final class ProfilePage extends UserPage {
         Button wallet = new Button("₼  " + text("user.nav.wallet"));
         wallet.getStyleClass().add("ghost");
         wallet.setOnAction(event -> context.open("wallet", null));
+        Button jobs = new Button(text("user.nav.jobs"));
+        jobs.getStyleClass().add("ghost");
+        jobs.setOnAction(event -> context.open("jobs", null));
+        Button listings = new Button(text("user.nav.listings"));
+        listings.getStyleClass().add("ghost");
+        listings.setOnAction(event -> context.open("listings", null));
+        Button applications = new Button(text("user.nav.applications"));
+        applications.getStyleClass().add("ghost");
+        applications.setOnAction(event -> context.open("applications", null));
+        Button notices = new Button(text("user.nav.notifications"));
+        notices.getStyleClass().add("ghost");
+        notices.setOnAction(event -> context.open("notifications", null));
         VBox stats = Components.card(text("user.profile.stats"), Components.row(24, earnings, completed, rating),
-                Components.row(12, wallet, support));
+                Components.row(12, wallet, support), Components.row(12, jobs, listings, applications, notices));
         VBox column = new VBox(16, Components.card(identity), stats, details, passwordCard);
         column.setMaxWidth(640);
         ScrollPane scroll = new ScrollPane(column);

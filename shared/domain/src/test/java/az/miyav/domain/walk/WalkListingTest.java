@@ -32,7 +32,7 @@ class WalkListingTest {
         assertEquals("validation.walk_pet", assertThrows(ValidationException.class, () -> new WalkListingDetails(" ",
                 PetSpecies.DOG, NOW, 60, BigDecimal.TEN, "Bakı", null, "")).code());
         assertEquals("validation.city", assertThrows(ValidationException.class, () -> new WalkListingDetails("Boncuk",
-                PetSpecies.DOG, NOW, 60, BigDecimal.TEN, "Gəncə", null, "")).code());
+                PetSpecies.DOG, NOW, 60, BigDecimal.TEN, "Paris", null, "")).code());
     }
 
     @Test

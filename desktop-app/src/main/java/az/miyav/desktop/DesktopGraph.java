@@ -19,6 +19,7 @@ import az.miyav.application.NotificationService;
 import az.miyav.application.PlacesService;
 import az.miyav.application.WalkListingService;
 import az.miyav.domain.repository.LiveUpdates;
+import az.miyav.domain.repository.MarketplaceRepository;
 import az.miyav.application.PetService;
 import az.miyav.application.TelegramVerification;
 import az.miyav.application.UnavailableTelegramVerification;
@@ -68,6 +69,7 @@ public final class DesktopGraph {
     private PremiumService premium;
     private WalletService wallets;
     private PayoutService payouts;
+    private MarketplaceRepository marketplace;
 
     private DesktopGraph(
             AuthService auth,
@@ -145,6 +147,7 @@ public final class DesktopGraph {
         graph.premium = backend.premium() == null ? null : new PremiumService(backend.premium(), access);
         graph.wallets = backend.wallets() == null ? null : new WalletService(backend.wallets(), access);
         graph.payouts = backend.payouts() == null ? null : new PayoutService(backend.payouts());
+        graph.marketplace = backend.marketplace();
         return graph;
     }
 
@@ -156,6 +159,10 @@ public final class DesktopGraph {
     /** The signed-in walker's bank details and accepted walker agreement. */
     public PayoutService payouts() {
         return payouts;
+    }
+
+    public MarketplaceRepository marketplace() {
+        return marketplace;
     }
 
     /** Moderators reading members' chats; every opened conversation is audited on the server. */

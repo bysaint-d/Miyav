@@ -11,6 +11,7 @@ public enum ProtectedAction {
     MANAGE_LISTINGS,
     APPLY_ADOPTION,
     OFFER_WALK,
+    PAY,
     APPLICATIONS,
     SYNC_FAVORITES,
     SEND_MESSAGE,

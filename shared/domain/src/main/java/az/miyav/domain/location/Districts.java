@@ -11,7 +11,14 @@ public final class Districts {
             "Sumqayıt", List.of("Mərkəz", "Corat", "Hacı Zeynalabdin"),
             "Abşeron", List.of("Xırdalan", "Atyalı", "Ceyranbatan", "Digah", "Fatmayı", "Görədil", "Güzdək",
                     "Hökməli", "Masazır", "Mehdiabad", "Məmmədli", "Müşviqabad", "Novxanı", "Pirəkəşkül",
-                    "Qobu", "Saray", "Zağulba"));
+                    "Qobu", "Saray", "Zağulba"),
+            "Gəncə", List.of("Mərkəz"),
+            "Mingəçevir", List.of("Mərkəz"),
+            "Şəki", List.of("Mərkəz"),
+            "Quba", List.of("Mərkəz"),
+            "Lənkəran", List.of("Mərkəz"),
+            "Şirvan", List.of("Mərkəz"),
+            "Naxçıvan", List.of("Mərkəz"));
 
     private Districts() {
     }

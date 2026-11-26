@@ -12,12 +12,12 @@
     <!-- Premium elan -->
     <string name="premium_badge">Premium</string>
     <string name="premium_cta">Premium et · %1$s ₼</string>
-    <string name="premium_active">%1$s tarixinədək premium. Kəşf et bölməsində ilk sırada göstərilir.</string>
+    <string name="premium_active">%1$s tarixinədək premium. Elanlar siyahısında yuxarıda durur.</string>
     <string name="premium_pending">Premium sorğusu yoxlanılır.</string>
     <string name="premium_rejected">Premium sorğusu təsdiqlənmədi. %1$s</string>
     <string name="premium_extend">Premiumu uzat · %1$s ₼</string>
     <string name="premium_sheet_title">Elanı premium et</string>
-    <string name="premium_sheet_subtitle">%1$s ₼ — elan %2$d gün Kəşf et bölməsində ilk sırada göstərilir.</string>
+    <string name="premium_sheet_subtitle">%1$s ₼ — elan %2$d gün Elanlar siyahısında yuxarıda durur.</string>
     <string name="premium_step_method">1. Ödəniş üsulunu seç</string>
     <string name="premium_method_m10">M10</string>
     <string name="premium_method_card">Bank kartı</string>
@@ -45,7 +45,7 @@
     <string name="my_walks_tab_offers">Təkliflərim</string>
     <string name="my_walks_tab_requests">Elanlarım</string>
     <string name="my_walks_empty_agreed">Hələ razılaşma yoxdur. Təklifin qəbul olunanda və ya sən gəzdirən seçəndə burada görünəcək.</string>
-    <string name="my_walks_empty_offers">Hələ heç bir elana təklif göndərməmisən. Gəzinti elanları Kəşf et → Gəzdirmə bölməsindədir.</string>
+    <string name="my_walks_empty_offers">Hələ heç bir elana təklif göndərməmisən. Gəzinti elanları Elanlar bölməsində, Gəzdirmə nişanındadır.</string>
     <string name="my_walks_empty_requests">Hələ gəzinti elanın yoxdur.</string>
     <string name="my_walks_new">Yeni gəzinti elanı</string>
     <string name="nav_my_jobs">İşlərim</string>
@@ -59,7 +59,7 @@
     <string name="profile_section_personal">Şəxsi məlumatlar</string>
     <string name="profile_section_support">Dəstək</string>
     <string name="profile_contract_bank">Müqavilə və bank məlumatları</string>
-    <string name="profile_adoption_applications">Sahibləndirmə müraciətləri</string>
+    <string name="profile_adoption_applications">Ev tapmaq müraciətləri</string>
     <string name="profile_support">Dəstək xidməti · WhatsApp</string>
     <string name="profile_support_message">Salam! MIYAV dəstək xidmətinə yazıram.</string>
     <string name="profile_stat_stars">%1$s ★</string>
@@ -151,7 +151,7 @@
     <string name="walk_stage_expired">Vaxtı keçdi</string>
 
     <string name="wl_banner_waiting_title">Təkliflər gözlənilir</string>
-    <string name="wl_banner_waiting_body">Gəzdirənlər elanını Kəşf et bölməsində görür. Təklif gələndə bildiriş alacaqsan.</string>
+    <string name="wl_banner_waiting_body">Gəzdirənlər elanını Elanlar bölməsində görür. Təklif gələndə bildiriş alacaqsan.</string>
     <plurals name="wl_banner_review_title">
         <item quantity="one">%1$d təklif cavab gözləyir</item>
         <item quantity="other">%1$d təklif cavab gözləyir</item>
@@ -180,4 +180,12 @@
     <string name="chat_event_cancelled">✖ Gəzinti ləğv edildi</string>
     <string name="chat_event_completed">🏁 Gəzinti tamamlandı</string>
     <string name="chat_offer_accepted_badge">✓ Qəbul edildi</string>
+    <string name="live_waiting">Gəzinti hələ başlamayıb. Yer hər 15 saniyədə yenilənir.</string>
+    <string name="live_here">İndi buradadır: %1$.5f, %2$.5f. Xəritəni açmaq üçün toxun.</string>
+    <string name="cover_title">Gəzinti üçün ödəniş</string>
+    <string name="cover_body">Razılaşdığın məbləği MIYAV-a M10 və ya kartla köçür. MIYAV gəzdirənə ödəyəndə 10% komissiya tutur. Köçürməni administrator təsdiqləyir.</string>
+    <string name="cover_empty">Hələ ödəniləsi razılaşmış gəzintin yoxdur. Gəzdirirsənsə, qazancın Profil bölməsindədir. Öz elanların Gəzinti bölməsində, «Gəzintilərim» düyməsindədir.</string>
+    <string name="cover_pay">%1$s ₼ · %2$s</string>
+    <string name="cover_sent">Ödəniş göndərildi. Təsdiqi gözlə.</string>
+    <string name="cover_copied">Nömrə kopyalandı.</string>
 </resources>

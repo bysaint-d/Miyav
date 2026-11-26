@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_coral">#D7E4DC</color>
+    <color name="brand_coral_dark">#F4F7F2</color>
+    <color name="brand_sun">#E7C98A</color>
+    <color name="brand_mint">#8FCBAA</color>
+    <color name="brand_lavender">#9BB0A6</color>
+    <color name="brand_sky">#D7E4DC</color>
+    <color name="gallery_scrim">#CC102018</color>
+    <color name="card_stroke">#2C3832</color>
+    <color name="brand_peach">#E7C98A</color>
+    <color name="brand_sage">#24312B</color>
+    <color name="pastel_peach">#24312B</color>
+    <color name="pastel_butter">#1C2622</color>
+    <color name="pastel_mint">#1E3329</color>
+    <color name="pastel_lavender">#24312B</color>
+    <color name="pastel_sky">#1E3329</color>
+    <color name="pastel_success">#1A3326</color>
+    <color name="bg_app">#121816</color>
+    <color name="surface">#1C2420</color>
+    <color name="surface_muted">#24302B</color>
+    <color name="outline">#3A4841</color>
+    <color name="text_primary">#F4F1EA</color>
+    <color name="text_secondary">#C5CDC6</color>
+    <color name="text_on_brand">#102018</color>
+    <color name="error">#F0B4AE</color>
+    <color name="success">#9DDCB4</color>
+    <color name="warning">#E7C98A</color>
+    <color name="warning_container">#3A2E1C</color>
+    <color name="skeleton_base">#2A3330</color>
+    <color name="skeleton_highlight">#3A4641</color>
+    <color name="scrim">#CC000000</color>
+</resources>

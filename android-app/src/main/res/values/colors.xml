@@ -1,46 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        MIYAV palette shared with the desktop app (docs/DESIGN_SYSTEM.md). Resource names are kept so
-        layouts stay unchanged: brand_coral is the primary action colour (warm orange), brand_coral_dark
-        is the orange used for text on light surfaces, and the pastel names are the soft surfaces.
-        Green stays only for status meaning (open now, success, active walk).
+        MIYAV tokens, shared with the website (cream, forest, mint, paper, ink).
+        Resource names stay so layouts keep one source of colour. brand_coral is Deep Forest,
+        the primary action colour. Status colours are separate from the brand.
     -->
-    <!-- Brand -->
-    <color name="brand_coral">#D2601A</color>
-    <color name="brand_coral_dark">#A84A12</color>
-    <color name="brand_sun">#F2B544</color>
-    <color name="brand_mint">#3E8B6C</color>
-    <color name="brand_lavender">#7B8FD6</color>
-    <color name="brand_sky">#4F8FBF</color>
+    <color name="brand_coral">#183D32</color>
+    <color name="brand_coral_dark">#10281F</color>
+    <color name="brand_sun">#E7C98A</color>
+    <color name="brand_mint">#2F6B4F</color>
+    <color name="brand_lavender">#7A9488</color>
+    <color name="brand_sky">#183D32</color>
     <color name="brand_whatsapp">#25D366</color>
     <color name="brand_telegram">#229ED9</color>
-    <color name="gallery_scrim">#33000000</color>
-    <color name="card_stroke">#EDE3D8</color>
-    <color name="brand_peach">#F6C29C</color>
-    <color name="brand_sage">#F6C9A6</color>
+    <color name="gallery_scrim">#66183D32</color>
+    <color name="card_stroke">#E6E1D6</color>
+    <color name="brand_peach">#E7C98A</color>
+    <color name="brand_sage">#DDEBE1</color>
 
-    <!-- Pastel containers -->
-    <color name="pastel_peach">#FBE7D9</color>
-    <color name="pastel_butter">#FBEFD3</color>
-    <color name="pastel_mint">#FDEBDD</color>
-    <color name="pastel_lavender">#E8ECF8</color>
-    <color name="pastel_sky">#E2EEF6</color>
-    <color name="pastel_success">#DFF1E7</color>
+    <color name="pastel_peach">#E7F0EA</color>
+    <color name="pastel_butter">#F3EFE6</color>
+    <color name="pastel_mint">#DDEBE1</color>
+    <color name="pastel_lavender">#E6EEE9</color>
+    <color name="pastel_sky">#E8F0EC</color>
+    <color name="pastel_success">#D5E8DC</color>
 
-    <!-- Neutrals -->
-    <color name="bg_app">#F8F5F0</color>
+    <color name="bg_app">#F7F5EF</color>
     <color name="surface">#FFFFFF</color>
-    <color name="surface_muted">#F3EEE7</color>
-    <color name="outline">#EDE5DB</color>
-    <color name="text_primary">#2A2420</color>
-    <color name="text_secondary">#6F6660</color>
-    <color name="text_on_brand">#FFFFFF</color>
-    <color name="error">#B5533C</color>
-    <color name="success">#2F7D5B</color>
+    <color name="surface_muted">#EFECE4</color>
+    <color name="outline">#DDD7CC</color>
+    <color name="text_primary">#242923</color>
+    <color name="text_secondary">#4F5852</color>
+    <color name="text_on_brand">#F7F5EF</color>
+    <color name="error">#8E3B32</color>
+    <color name="success">#1F6B45</color>
+    <color name="warning">#8A5A1A</color>
+    <color name="warning_container">#F4E7D4</color>
 
-    <!-- Effects -->
-    <color name="skeleton_base">#EFE9E1</color>
-    <color name="skeleton_highlight">#FBF9F5</color>
-    <color name="scrim">#662A2420</color>
+    <color name="skeleton_base">#E8E4DA</color>
+    <color name="skeleton_highlight">#F7F5EF</color>
+    <color name="scrim">#66183D32</color>
 </resources>

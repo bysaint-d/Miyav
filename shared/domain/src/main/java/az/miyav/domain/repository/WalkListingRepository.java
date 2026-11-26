@@ -2,6 +2,7 @@ package az.miyav.domain.repository;
 
 import az.miyav.domain.auth.AuthSession;
 import az.miyav.domain.pet.PetSpecies;
+import az.miyav.domain.walk.WalkCoverRequest;
 import az.miyav.domain.walk.WalkListing;
 import az.miyav.domain.walk.WalkListingDetails;
 import az.miyav.domain.walk.WalkOffer;
@@ -63,6 +64,15 @@ public interface WalkListingRepository {
 
     /** Average ratings of these walkers; walkers nobody rated yet are missing from the result. */
     List<WalkerRating> walkerRatings(AuthSession session, java.util.Collection<UUID> walkerIds);
+
+    /** Owner records that they paid MIYAV the agreed walk total. {@code method} is {@code m10} or {@code card}. */
+    void requestCover(AuthSession session, UUID listingId, String method);
+
+    /** Pending cover payments. The server allows this only for an administrator. */
+    java.util.List<WalkCoverRequest> pendingCovers(AuthSession session);
+
+    /** Administrator marks one pending cover transfer as received. */
+    void receiveCover(AuthSession session, UUID id);
 
     /** Photo of the pet on a listing the viewer can see; guests pass {@code null}. */
     default byte[] petPhoto(AuthSession viewer, String path) {

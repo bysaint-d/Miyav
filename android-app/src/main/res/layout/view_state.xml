@@ -9,6 +9,18 @@
     android:padding="32dp"
     android:visibility="gone">
 
+    <ImageView
+        android:id="@+id/stateMark"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:background="@drawable/bg_round_surface"
+        android:backgroundTint="@color/pastel_mint"
+        android:contentDescription="@null"
+        android:padding="18dp"
+        android:src="@drawable/ic_paw"
+        android:visibility="gone"
+        app:tint="@color/brand_coral" />
+
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/stateProgress"
         android:layout_width="wrap_content"

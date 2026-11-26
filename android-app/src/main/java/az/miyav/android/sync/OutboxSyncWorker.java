@@ -19,12 +19,14 @@ import az.miyav.common.error.PersistenceException;
 import az.miyav.domain.auth.AuthSession;
 import az.miyav.domain.pet.Pet;
 import az.miyav.domain.user.User;
+import az.miyav.domain.walk.WalkListing;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class OutboxSyncWorker extends Worker {
     public static final String APPLY_ADOPTION = "APPLY_ADOPTION";
+    public static final String OFFER_WALK = "OFFER_WALK";
 
     public OutboxSyncWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -71,6 +73,17 @@ public class OutboxSyncWorker extends Worker {
     }
 
     private void process(MiyavApplication application, SyncOutboxEntry entry) {
+        if (OFFER_WALK.equals(entry.operation)) {
+            OutboxPolicy.Offer offer = OutboxPolicy.decodeOffer(entry.payload);
+            if (offer == null) {
+                throw new az.miyav.common.error.ValidationException("validation.walk_notes");
+            }
+            AuthSession session = application.authService().requireSession();
+            WalkListing listing = application.walkListings().find(session, offer.listingId)
+                    .orElseThrow(() -> new PersistenceException("walk.listing_closed"));
+            application.walkListings().offer(session, listing, offer.price, offer.message);
+            return;
+        }
         OutboxPolicy.Adoption adoption = APPLY_ADOPTION.equals(entry.operation)
                 ? OutboxPolicy.decodeAdoption(entry.payload)
                 : null;

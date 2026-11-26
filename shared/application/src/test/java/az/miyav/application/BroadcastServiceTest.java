@@ -47,7 +47,7 @@ class BroadcastServiceTest {
         service.audienceSize(admin, BroadcastAudience.ALL, " ");
         verify(repository).audienceSize(admin, BroadcastAudience.ALL, null);
         assertEquals("validation.city", assertThrows(ValidationException.class,
-                () -> service.audienceSize(admin, BroadcastAudience.ALL, "Gəncə")).code());
+                () -> service.audienceSize(admin, BroadcastAudience.ALL, "Paris")).code());
     }
 
     private static AuthSession session(UserRole role) {

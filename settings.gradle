@@ -22,5 +22,6 @@ include(
         ":shared:application",
         ":shared:data",
         ":desktop-app",
-        ":android-app"
+        ":android-app",
+        ":university-oop"
 )

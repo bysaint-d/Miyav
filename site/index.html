@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIYAV — it gəzdirmə, ev tapmaq, veterinar</title>
+  <meta name="description" content="Azərbaycanda it və pişik gəzdirmək, gəzintini xəritədə izləmək, evsiz heyvana ev tapmaq, yaxın veterinar və zoomağazanı görmək.">
+  <style>
+    :root { --ink:#1c1612; --paper:#f6f1ea; --muted:#6f6660; --accent:#d2601a; --line:#e4d9cc; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, sans-serif; background:var(--ink); color:var(--paper); }
+    a { color:inherit; }
+    header, main, section, footer { max-width: 1080px; margin: 0 auto; padding: 28px 24px; }
+    nav { display:flex; justify-content:space-between; align-items:center; gap:16px; font-size:15px; }
+    nav span { display:flex; flex-wrap:wrap; gap:8px 18px; }
+    nav a { text-decoration:none; }
+    .hero { padding-top: 36px; }
+    h1 { font-size: clamp(36px, 6vw, 64px); line-height:1.08; font-weight:600; margin:12px 0 16px; }
+    h2 { font-size: clamp(26px, 4vw, 40px); font-weight:600; line-height:1.2; margin:0 0 12px; }
+    .lead { max-width: 40rem; font-size:18px; line-height:1.55; color:#eadfd4; }
+    .cta { display:inline-block; margin-top:24px; background:var(--accent); color:#fff; text-decoration:none; padding:14px 22px; }
+    .band { background:var(--paper); color:var(--ink); max-width:none; }
+    .band .inner, .ink .inner { max-width:1080px; margin:0 auto; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:22px; }
+    article { border-top:1px solid rgba(255,255,255,.12); padding-top:14px; }
+    .band article { border-top:1px solid var(--line); }
+    h3 { font-size:20px; margin:0 0 8px; font-weight:600; }
+    p, li { line-height:1.55; }
+    p, .lead-ink { color:#cbbbaa; }
+    .band p, .band li { color:#4d453f; }
+    ol, ul { margin:8px 0 0; padding-left:18px; }
+    .tabs { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; }
+    .tab { background:#2a221c; padding:16px; }
+    .tab strong { display:block; margin-bottom:6px; }
+    .tab span { color:#eadfd4; font-size:15px; line-height:1.45; }
+    details { border-top:1px solid var(--line); padding:12px 0; }
+    summary { cursor:pointer; font-weight:600; }
+    footer { font-size:14px; color:#cbbbaa; display:flex; gap:18px; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <strong>MIYAV</strong>
+      <span>
+        <a href="#ne">Nə var</a>
+        <a href="#tabs">Tətbiqdə</a>
+        <a href="#nece">Necə</a>
+        <a href="#pul">Pul</a>
+        <a href="privacy.html">Məxfilik</a>
+      </span>
+    </nav>
+    <div class="hero">
+      <h1>İtini gəzdirən tap. Evsiz heyvana ev tap.</h1>
+      <p class="lead">MIYAV Azərbaycan üçündür. Elan qoyursan, bir nəfər gəzintiyə çıxır, sən xəritədə yerini görürsən. Razılaşandan sonra pulu M10 və ya kartla köçürürsən. Yaxın veterinarı və zoomağazanı da buradan tapırsan.</p>
+      <a class="cta" href="#nece">Necə başlamaq olar</a>
+    </div>
+  </header>
+
+  <div class="band" id="ne">
+    <div class="inner">
+      <h2>Nə edə bilərsən</h2>
+      <div class="grid">
+        <article>
+          <h3>Gəzdirmə elanı</h3>
+          <p>Heyvanın adı, saat, neçə dəqiqə və qiymət. Adamlar təklif göndərir. Sən birini seçirsən.</p>
+        </article>
+        <article>
+          <h3>Canlı xəritə</h3>
+          <p>Gəzinti başlayanda nöqtə hər 15 saniyədə yenilənir. Sahib harada gəzdiyini görür. Xəritəni açıb baxmaq olar.</p>
+        </article>
+        <article>
+          <h3>Ev tapmaq</h3>
+          <p>Evsiz it və pişik elanları. Şəklə baxırsan, müraciət yazırsan. Baxmaq üçün hesab lazım deyil.</p>
+        </article>
+        <article>
+          <h3>Veterinar və mağaza</h3>
+          <p>Yaxın veterinarlar və zoomağazalar. Açıq olanı süz, zəng et, WhatsApp yaz, yolu xəritədə aç. Hesabsız da işləyir.</p>
+        </article>
+        <article>
+          <h3>Şəhərlər</h3>
+          <p>Bakı, Sumqayıt, Abşeron, Gəncə, Mingəçevir, Şəki, Quba, Lənkəran, Şirvan və Naxçıvan.</p>
+        </article>
+        <article>
+          <h3>Hesab</h3>
+          <p>Elan, mesaj və ödəniş üçün Google və ya e-poçt ilə daxil ol. Telegram hələ yoxdur.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <section id="tabs">
+    <h2>Tətbiqdə hər şey haradadır</h2>
+    <p class="lead">Aşağıdakı beş düymə həmişə ekranın altında qalır.</p>
+    <div class="tabs">
+      <div class="tab"><strong>Elanlar</strong><span>Gəzdirmə elanları və ev axtaran heyvanlar. Üstdən birini seçirsən.</span></div>
+      <div class="tab"><strong>Veterinar</strong><span>Yaxın veterinar və zoomağaza. Siyahı və ya xəritə.</span></div>
+      <div class="tab"><strong>Gəzinti</strong><span>Yaxındakı gəzənlər, gəzintini başlatmaq və «Gəzintilərim».</span></div>
+      <div class="tab"><strong>Ödəniş</strong><span>Razılaşdığın məbləği MIYAV-a köçürürsən. Gəzdirənin qazancı Profildədir, çıxarışda 10% qalır.</span></div>
+      <div class="tab"><strong>Profil</strong><span>Hesabın, bildirişlər və gəzdirənin balansı.</span></div>
+    </div>
+  </section>
+
+  <div class="band" id="nece">
+    <div class="inner">
+      <h2>Necə işləyir</h2>
+      <div class="grid">
+        <article>
+          <h3>Heyvan sahibisənsə</h3>
+          <ol>
+            <li>Elanlar bölməsində gəzdirmə elanı yaz.</li>
+            <li>Gələn təkliflərdən birini seç, söhbət aç.</li>
+            <li>O, gəzintini başladır. Sən yeri görürsən.</li>
+            <li>Ödəniş bölməsindən razılaşdığın məbləği MIYAV-a köçür.</li>
+          </ol>
+        </article>
+        <article>
+          <h3>Gəzdirirsənsə</h3>
+          <ol>
+            <li>Elanlara bax, təklif göndər.</li>
+            <li>Razılaşandan sonra Gəzinti bölməsindən gəzintini başlat.</li>
+            <li>Bitəndə qazanc Profilə düşür. Çıxarışda MIYAV 10% komissiya tutur.</li>
+          </ol>
+        </article>
+        <article>
+          <h3>Ev axtarırsansa</h3>
+          <ol>
+            <li>Elanlar bölməsində «Ev tapmaq»ı aç.</li>
+            <li>Heyvana bax, müraciət yaz.</li>
+            <li>Sahib cavab verəndə mesajda danışırsınız.</li>
+          </ol>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <section id="pul">
+    <h2>Pul necə gedir</h2>
+    <div class="grid">
+      <article>
+        <h3>Sahib MIYAV-a ödəyir</h3>
+        <p>Qiymət elanda yazılır. Razılaşandan sonra həmin məbləği M10 və ya kartla MIYAV-a köçürürsən. Əlavə haqq yoxdur. Köçürməni administrator təsdiqləyir.</p>
+      </article>
+      <article>
+        <h3>10% komissiya</h3>
+        <p>MIYAV gəzdirənə pulu ödəyəndə 10% komissiya tutur. Gəzdirən qalan 90%-i alır.</p>
+      </article>
+      <article>
+        <h3>Gəzdirən pulu haradan alır</h3>
+        <p>Tamamlanmış gəzintinin pulu Profilə yığılır. Bank məlumatını yazıb çıxarış istəyirsən. Çıxarış məbləğindən 10% tutulur.</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="band" id="sual">
+    <div class="inner">
+      <h2>Suallar</h2>
+      <details open>
+        <summary>Hesabsız baxmaq olar?</summary>
+        <p>Elanlara, veterinarlara və mağazalara bəli. Elan qoymaq, mesaj və ödəniş üçün hesab lazımdır.</p>
+      </details>
+      <details>
+        <summary>Komissiya nə qədərdir?</summary>
+        <p>Sahib razılaşdığı məbləğin hamısını MIYAV-a ödəyir. MIYAV gəzdirənə ödəyəndə 10% tutur.</p>
+      </details>
+      <details>
+        <summary>Telefonumda haradan yükləyim?</summary>
+        <p>MIYAV Android üçündür. Quraşdırma faylı sənə ayrıca verilir. Google Play hələ açılmayıb.</p>
+      </details>
+      <details>
+        <summary>Hesabımı silmək</summary>
+        <p><a href="delete-account.html">Hesabı silmək</a> səhifəsində yazılıb. Məxfilik: <a href="privacy.html">məxfilik</a>.</p>
+      </details>
+    </div>
+  </div>
+
+  <footer>
+    <span>MIYAV</span>
+    <a href="privacy.html">Məxfilik</a>
+    <a href="delete-account.html">Hesabı silmək</a>
+  </footer>
+</body>
+</html>

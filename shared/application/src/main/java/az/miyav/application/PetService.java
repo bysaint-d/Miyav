@@ -39,6 +39,10 @@ public final class PetService {
         this.access = access;
     }
 
+    public MediaRepository media() {
+        return media;
+    }
+
     public List<Pet> discover(PetQuery query, AuthSession session) {
         if (query == null || query.limit() < 1 || query.limit() > 50 || query.offset() < 0) {
             throw new ValidationException("validation.pet");

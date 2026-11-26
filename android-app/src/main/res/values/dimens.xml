@@ -10,17 +10,18 @@
     <dimen name="space_xxxl">32dp</dimen>
 
     <!-- Radius scale -->
-    <dimen name="radius_sm">12dp</dimen>
-    <dimen name="radius_md">16dp</dimen>
-    <dimen name="radius_lg">22dp</dimen>
-    <dimen name="radius_xl">28dp</dimen>
+    <dimen name="radius_sm">14dp</dimen>
+    <dimen name="radius_md">20dp</dimen>
+    <dimen name="radius_lg">24dp</dimen>
+    <dimen name="radius_xl">32dp</dimen>
+    <dimen name="radius_pill">26dp</dimen>
 
     <!-- Elevation (shadows) -->
     <dimen name="elevation_nav">12dp</dimen>
     <dimen name="elevation_fab">10dp</dimen>
 
     <!-- Components -->
-    <dimen name="button_height">54dp</dimen>
+    <dimen name="button_height">52dp</dimen>
     <dimen name="walk_fab_size">66dp</dimen>
     <dimen name="avatar_sm">44dp</dimen>
     <dimen name="avatar_md">64dp</dimen>

@@ -23,6 +23,7 @@ import az.miyav.domain.repository.SafetyRepository;
 import az.miyav.domain.repository.UserRepository;
 import az.miyav.domain.repository.WalletRepository;
 import az.miyav.domain.repository.WalkListingRepository;
+import az.miyav.domain.repository.MarketplaceRepository;
 import az.miyav.domain.repository.WalkRepository;
 
 public final class MiyavBackend {
@@ -48,6 +49,7 @@ public final class MiyavBackend {
     private AdminMessageRepository adminMessages;
     private PayoutRepository payouts;
     private WalletRepository wallets;
+    private MarketplaceRepository marketplace;
     private LiveUpdates live = LiveUpdates.OFF;
     private SupabaseClient client;
 
@@ -94,6 +96,7 @@ public final class MiyavBackend {
         backend.adminMessages = new SupabaseAdminMessageRepository(client);
         backend.payouts = new SupabasePayoutRepository(client);
         backend.wallets = new SupabaseWalletRepository(client);
+        backend.marketplace = new SupabaseMarketplaceRepository(client);
         backend.live = new SupabaseRealtime(config);
         backend.client = client;
         return backend.withFeatures(
@@ -191,9 +194,14 @@ public final class MiyavBackend {
         return this;
     }
 
-    /** Vets and pet shops on the Vets tab. */
+    /** Vets, shops and the other business categories on the Services tab. */
     public PlaceRepository places() {
         return places;
+    }
+
+    /** Commission rules and mating listings. */
+    public MarketplaceRepository marketplace() {
+        return marketplace;
     }
 
     /** Reports and blocks between members. */

@@ -7,6 +7,7 @@ import az.miyav.domain.auth.AuthSession;
 import az.miyav.domain.location.ListingLocation;
 import az.miyav.domain.pet.PetSpecies;
 import az.miyav.domain.repository.WalkListingRepository;
+import az.miyav.domain.walk.WalkCoverRequest;
 import az.miyav.domain.walk.WalkListing;
 import az.miyav.domain.walk.WalkListingDetails;
 import az.miyav.domain.walk.WalkListingStatus;
@@ -37,6 +38,8 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
             "[0-9a-f-]{36}/[0-9a-f-]{36}/[0-9a-f-]{36}\\.jpg");
     private static final String OFFER_SELECT = "id,listing_id,walker_id,message,status,price_per_hour,created_at";
     private static final Type ROWS = new TypeToken<List<ListingRow>>() {
+    }.getType();
+    private static final Type COVER_ROWS = new TypeToken<List<CoverRow>>() {
     }.getType();
     private static final Type OFFER_ROWS = new TypeToken<List<OfferRow>>() {
     }.getType();
@@ -320,6 +323,39 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
         }
     }
 
+    @Override
+    public void requestCover(AuthSession session, UUID listingId, String method) {
+        requireSession(session);
+        JsonObject body = new JsonObject();
+        body.addProperty("p_listing", listingId.toString());
+        body.addProperty("p_method", method);
+        rpc(session, "request_walk_cover", body);
+    }
+
+    @Override
+    public List<WalkCoverRequest> pendingCovers(AuthSession session) {
+        requireSession(session);
+        HttpExchange response = client.send("POST", "/rest/v1/rpc/admin_walk_covers", session, "{}");
+        if (response.status() / 100 != 2) {
+            throw PostgrestErrors.from(response);
+        }
+        List<CoverRow> rows = client.gson().fromJson(response.body(), COVER_ROWS);
+        List<WalkCoverRequest> result = new ArrayList<>();
+        for (CoverRow row : rows == null ? List.<CoverRow>of() : rows) {
+            result.add(new WalkCoverRequest(UUID.fromString(row.id), UUID.fromString(row.listing_id),
+                    row.pet_name == null ? "" : row.pet_name, row.walk_total, row.cover_fee, row.method, row.status));
+        }
+        return result;
+    }
+
+    @Override
+    public void receiveCover(AuthSession session, UUID id) {
+        requireSession(session);
+        JsonObject body = new JsonObject();
+        body.addProperty("p_id", id.toString());
+        rpc(session, "admin_receive_walk_cover", body);
+    }
+
     private static void requireSession(AuthSession session) {
         if (session == null) {
             throw new AccessDeniedException("auth.required");
@@ -357,6 +393,16 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
         String user_id;
         BigDecimal average;
         int ratings;
+    }
+
+    private static final class CoverRow {
+        String id;
+        String listing_id;
+        String pet_name;
+        BigDecimal walk_total;
+        BigDecimal cover_fee;
+        String method;
+        String status;
     }
 
     private static final class OfferRow {

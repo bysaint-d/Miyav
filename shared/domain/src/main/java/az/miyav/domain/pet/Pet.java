@@ -1,6 +1,7 @@
 package az.miyav.domain.pet;
 
 import az.miyav.common.error.ValidationException;
+import az.miyav.domain.location.Cities;
 import az.miyav.domain.text.TextRules;
 
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public abstract class Pet {
-    public static final Set<String> SUPPORTED_CITIES = Set.of("Bakı", "Sumqayıt", "Abşeron");
+    public static final Set<String> SUPPORTED_CITIES = Set.copyOf(Cities.ALL);
 
     private final UUID id;
     private final UUID ownerId;

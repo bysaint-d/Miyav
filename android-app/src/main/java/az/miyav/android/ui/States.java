@@ -11,6 +11,7 @@ final class States {
 
     static void loading(ViewStateBinding state) {
         state.getRoot().setVisibility(View.VISIBLE);
+        state.stateMark.setVisibility(View.GONE);
         state.stateProgress.setVisibility(View.VISIBLE);
         state.stateMessage.setText("");
         state.stateRetry.setVisibility(View.GONE);
@@ -18,6 +19,7 @@ final class States {
 
     static void message(ViewStateBinding state, int text, Runnable retry) {
         state.getRoot().setVisibility(View.VISIBLE);
+        state.stateMark.setVisibility(View.VISIBLE);
         state.stateProgress.setVisibility(View.GONE);
         state.stateMessage.setText(text);
         state.stateRetry.setVisibility(retry == null ? View.GONE : View.VISIBLE);

@@ -1,9 +1,14 @@
 package az.miyav.desktop.admin;
 
 import az.miyav.common.locale.LocaleCode;
+import az.miyav.domain.marketplace.CommissionSchedule;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
+
+import java.math.BigDecimal;
 
 import java.util.function.Consumer;
 
@@ -51,7 +56,20 @@ public final class SettingsSection extends AdminSection {
         VBox privacy = Components.card(text("console.settings_privacy"),
                 Components.wrapped(text("console.settings_privacy_body"), "muted"));
         privacy.getStyleClass().add("card-mint");
-        return new VBox(18, account, languages, privacy);
+        TextField rate = new TextField();
+        rate.setPromptText("1000");
+        TextField fee = new TextField("0");
+        Label current = Components.label("—", "muted");
+        Button save = button("console.commission", "primary", () -> context.load(() -> {
+            context.graph().marketplace().saveGlobalCommission(context.session(),
+                    Integer.parseInt(rate.getText().trim()), new BigDecimal(fee.getText().trim()));
+            return context.graph().marketplace().schedule().global();
+        }, rule -> current.setText(rule.rateBps() + " bps + " + rule.fixedFee())));
+        VBox commission = Components.card(text("console.commission"),
+                Components.wrapped(text("console.commission_hint"), "muted"), current, rate, fee, save);
+        context.load(() -> context.graph().marketplace().schedule().global(),
+                rule -> current.setText(rule.rateBps() + " bps + " + rule.fixedFee()));
+        return new VBox(18, account, languages, privacy, commission);
     }
 
     private Button locale(LocaleCode code, String name) {

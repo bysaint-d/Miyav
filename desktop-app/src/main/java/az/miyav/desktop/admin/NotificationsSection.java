@@ -23,7 +23,7 @@ import java.util.List;
  */
 public final class NotificationsSection extends AdminSection {
     private static final String ALL_CITIES = "";
-    private static final List<String> CITIES = List.of("Bakı", "Sumqayıt", "Abşeron");
+    private static final List<String> CITIES = az.miyav.domain.location.Cities.ALL;
     private final HBox stats = new HBox(16);
     private final TextField title = new TextField();
     private final TextArea body = new TextArea();

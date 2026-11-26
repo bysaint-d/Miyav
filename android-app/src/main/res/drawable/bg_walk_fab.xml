@@ -2,7 +2,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/surface" />
+            <solid android:color="@color/pastel_mint" />
         </shape>
     </item>
     <item
@@ -11,11 +11,7 @@
         android:right="4dp"
         android:top="4dp">
         <shape android:shape="oval">
-            <gradient
-                android:angle="315"
-                android:endColor="@color/brand_sun"
-                android:startColor="@color/brand_coral"
-                android:type="linear" />
+            <solid android:color="@color/brand_coral" />
         </shape>
     </item>
 </layer-list>

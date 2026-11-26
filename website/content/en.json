@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "title": "MIYAV — a better world for your pet",
+    "description": "Pet walking, adoption, and nearby vets and pet shops in Azerbaijan. An Android app for owners and walkers."
+  },
+  "nav": {
+    "features": "Features",
+    "how": "How it works",
+    "about": "About",
+    "download": "Download",
+    "language": "Language",
+    "open": "Open menu",
+    "close": "Close menu",
+    "skip": "Skip to content",
+    "app": "App"
+  },
+  "hero": {
+    "kicker": "Azerbaijan",
+    "title": "Your pet deserves a better world.",
+    "subtitle": "Everything your pet needs, closer than ever.",
+    "discover": "Discover MIYAV",
+    "explore": "Explore the app",
+    "imageAlt": "A golden dog sitting on a stone path, holding a tulip."
+  },
+  "intro": {
+    "kicker": "The ecosystem",
+    "title": "The animal, the owner, and the neighbourhood, in one place.",
+    "body": "MIYAV is a connected pet ecosystem for Azerbaijan. Walking requests, adoption listings, and nearby vets and pet shops live in one Android app. You can browse listings and services without an account.",
+    "places": "Baku, Sumgayit, Absheron, Ganja, Mingachevir, Shaki, Guba, Lankaran, Shirvan and Nakhchivan.",
+    "items": [
+      {
+        "index": "01",
+        "title": "Walking",
+        "text": "A request, offers, an agreement, and the route while the walk is underway."
+      },
+      {
+        "index": "02",
+        "title": "Adoption",
+        "text": "Dogs and cats looking for a home, with photos, filters and applications."
+      },
+      {
+        "index": "03",
+        "title": "Nearby",
+        "text": "Vets and pet shops as a list or a map, with a call and directions."
+      }
+    ]
+  },
+  "walking": {
+    "kicker": "Pet walking",
+    "title": "A trusted walk, with the terms in the open.",
+    "body": "An owner posts the animal, the time, the length, the area and an hourly price. Walkers send an offer or a counter-offer. You choose someone, talk in the app, and follow the route while that walk is happening. The precise location is shown only to that pet’s owner, and it is removed when the walk ends. Afterwards you can leave a rating from 1 to 5.",
+    "imageAlt": "Two dogs running toward the camera on a dirt path.",
+    "points": [
+      "Create a walking request",
+      "Receive offers and counter-offers",
+      "Follow the route during the walk",
+      "Rate the walker when it is done"
+    ]
+  },
+  "near": {
+    "kicker": "NearMe",
+    "title": "Care nearby, seen at a glance.",
+    "body": "Walkers, veterinary clinics and pet shops appear around you. Filter what is open, call, or open directions. Browsing does not require an account.",
+    "note": "An illustrated composition of the map view. This is not a live map.",
+    "cards": [
+      {
+        "title": "Walker",
+        "text": "Sends an offer on your request. The average comes from completed walks."
+      },
+      {
+        "title": "Veterinary clinic",
+        "text": "Shown as a list or a map. Call, message, or open the route."
+      },
+      {
+        "title": "Pet shop",
+        "text": "Nearby shops sit in the same view as the clinics."
+      }
+    ]
+  },
+  "adoption": {
+    "kicker": "Adoption",
+    "title": "An animal looking for a home. A person ready to give one.",
+    "body": "Dog and cat listings carry photos, filters and favourites. You write an application when you want to go further. Looking does not need an account. A listing’s place is shown at about 100 metres, not as a full address.",
+    "imageAlt": "A dog and a cat resting together in warm daylight."
+  },
+  "services": {
+    "kicker": "Pet services",
+    "title": "Vets, shops, and care close by.",
+    "body": "The places that look after an animal: a clinic, a pet shop, and the services around a walk.",
+    "items": [
+      {
+        "title": "Veterinary care",
+        "text": "Clinics near you. Choose one that is open, call, or open the route.",
+        "imageAlt": "A puppy running through warm evening light."
+      },
+      {
+        "title": "Pet shops",
+        "text": "Food and everyday supplies, in the same nearby view.",
+        "imageAlt": "A black and white cat resting its paws on bamboo."
+      },
+      {
+        "title": "Nearby services",
+        "text": "The list and the map show the same places. Guests can browse both.",
+        "imageAlt": "A dog running through shallow water at the shore."
+      }
+    ]
+  },
+  "how": {
+    "kicker": "How it works",
+    "title": "Three quiet steps.",
+    "steps": [
+      {
+        "index": "01",
+        "title": "Create your pet profile.",
+        "text": "Add the animal you care for. A walking request or an adoption listing starts from there."
+      },
+      {
+        "index": "02",
+        "title": "Discover nearby services and walkers.",
+        "text": "Clinics, pet shops and people who walk animals show up around you."
+      },
+      {
+        "index": "03",
+        "title": "Connect and enjoy a better pet experience.",
+        "text": "Accept an offer, talk in the app, or send an adoption application."
+      }
+    ]
+  },
+  "app": {
+    "kicker": "The app",
+    "title": "On the phone, calm and clear.",
+    "body": "MIYAV is for Android 8.0 and later. The photograph is the Listings screen from release 1.8. The phone beside it is a composed view of the Vets section, not a screenshot.",
+    "shotAlt": "The MIYAV Android Listings screen, showing a walking request.",
+    "shotCaption": "Release 1.8 — Listings",
+    "composeCaption": "Structure of the Vets section. Not a screenshot.",
+    "screen": {
+      "title": "Vets",
+      "subtitle": "Nearby clinics and pet shops",
+      "list": "List",
+      "map": "Map",
+      "vet": "Veterinary clinic",
+      "vetNote": "In the list or on the map",
+      "shop": "Pet shop",
+      "shopNote": "Call, message, or directions"
+    },
+    "tabs": ["Home", "Services", "NearMe", "Messages", "Profile"]
+  },
+  "cta": {
+    "title": "Better days start with MIYAV.",
+    "body": "Download the Android app. Google Play is not open yet.",
+    "button": "Download for Android",
+    "releaseNote": "Google Play is not open yet. This opens the latest Android release.",
+    "playNote": "Get MIYAV on Google Play."
+  },
+  "footer": {
+    "blurb": "Walking, adoption and nearby care for pets in Azerbaijan.",
+    "explore": "Explore",
+    "contact": "Contact",
+    "github": "GitHub",
+    "release": "Android release",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "delete": "Delete account",
+    "rights": "© 2026 MIYAV",
+    "photos": "Photography: Unsplash"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "paragraphs": [
+      "If you browse listings without an account, we do not keep an account about you. Favourites stay on that phone.",
+      "When you create an account, your email, name and profile are stored. Your email and conversations are not shown to everyone.",
+      "A place on a listing is accurate to about 100 metres. The full address is not shown. Your phone number appears only if you allow it.",
+      "During a walk, the precise location is shown only to that pet’s owner, and it is deleted when the walk ends.",
+      "Only you and MIYAV administrators see a payment receipt. If someone reports a conversation, a moderator may read it. That review is recorded.",
+      "You delete the account in the app: Profile → Settings → Delete account. The profile, listings, applications, messages and photos are deleted."
+    ]
+  },
+  "terms": {
+    "title": "Terms",
+    "paragraphs": [
+      "MIYAV is for pet walking, adoption listings, and finding nearby vets and pet shops in Azerbaijan.",
+      "The price is written on the walking request. After you agree, that amount is paid through MIYAV. When MIYAV pays the walker, it keeps 10 percent.",
+      "You can browse listings, vets and shops without an account. An account is required to post, message or pay.",
+      "A listing shows its place at about 100 metres. The full address is not public.",
+      "Deleting an account removes the profile, listings, applications, messages and photos. You can do this in the app, or by the path on the Delete account page."
+    ]
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "paragraphs": [
+      "If the app is on the phone: Profile → Settings → Delete account. This deletes the profile, listings, applications, messages and photos.",
+      "If the app is not installed, write from the account email through the GitHub repository linked on this site and include this page. An administrator runs the same deletion. The administrator account is not deleted."
+    ]
+  },
+  "studio": {
+    "title": "MIYAV",
+    "home": "Home",
+    "near": "NearMe",
+    "services": "Services",
+    "messages": "Messages",
+    "profile": "Profile",
+    "homeLead": "Walks, adoption, nearby services and mating live in one place.",
+    "servicesLead": "Categories. This list does not invent businesses.",
+    "emptyPlaces": "No verified place in this category yet.",
+    "messagesEmpty": "Chats are only for their participants. This web view does not store messages.",
+    "matingTitle": "Pet matching",
+    "matingBody": "Health, vaccination and pedigree notes are written by the owner. They are not a veterinary certificate.",
+    "name": "Pet name",
+    "breed": "Breed",
+    "age": "Age in months",
+    "weight": "Weight, kg",
+    "description": "Description",
+    "health": "Health notes",
+    "photo": "Photo",
+    "publish": "Check listing",
+    "saved": "Saved in this browser. Nothing was written to the server.",
+    "invalid": "Name, breed, age, weight, description and one photo are required.",
+    "quoteTitle": "Price breakdown",
+    "price": "Price, AZN",
+    "platform": "Platform",
+    "provider": "Provider",
+    "testNote": "Test environment. No card is charged.",
+    "theme": "Dark",
+    "vet": "Vets",
+    "shop": "Shops",
+    "grooming": "Grooming",
+    "hotel": "Hotels",
+    "hospital": "Hospitals",
+    "pharmacy": "Pharmacies",
+    "training": "Training",
+    "transport": "Transport"
+  },
+  "browse": {
+    "title": "Listings",
+    "lead": "Public listings and service places. No account is needed to look.",
+    "search": "Search",
+    "adoption": "Adoption",
+    "empty": "Nothing public in this section.",
+    "missing": "The site cannot show live data without the Supabase URL and publishable key.",
+    "error": "The data could not be loaded.",
+    "loading": "Loading",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "mine": "My listings",
+    "signedIn": "Account",
+    "detail": "Details"
+  },
+  "account": {
+    "profile": "Profile",
+    "listings": "Listings",
+    "pets": "Pets",
+    "favorites": "Favorites",
+    "bookings": "Bookings",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "wallet": "Wallet",
+    "signOut": "Sign out",
+    "loading": "Please wait",
+    "error": "The action failed",
+    "confirmEmail": "A confirmation email was sent. The profile row is created when the account is confirmed.",
+    "recoverSent": "Password recovery email was sent.",
+    "register": "Register",
+    "signIn": "Sign in",
+    "recover": "Forgot password",
+    "name": "Name",
+    "save": "Save",
+    "saved": "Saved",
+    "archive": "Archive",
+    "publish": "Create listing",
+    "draft": "Without a photo the listing stays a draft and is not public.",
+    "send": "Send",
+    "password": "Password",
+    "reset": "New password",
+    "statusDraft": "Draft — not on the public list",
+    "statusActive": "Active — visible publicly",
+    "statusAdopted": "Adopted",
+    "statusDeleted": "Hidden — not on the public list"
+  }
+}

@@ -106,7 +106,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/auth_welcome"
-                    android:textAppearance="@style/TextAppearance.Miyav.Title" />
+                    android:textAppearance="@style/TextAppearance.Miyav.Display"
+                    android:textSize="32sp" />
 
                 <TextView
                     android:layout_width="match_parent"

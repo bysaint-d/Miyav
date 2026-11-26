@@ -17,12 +17,15 @@ import az.miyav.domain.walk.WalkListingStatus;
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.time.Instant;
+import az.miyav.domain.location.Cities;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
 final class Labels {
-    static final List<String> CITIES = List.of("Bakı", "Sumqayıt", "Abşeron");
+    static final List<String> CITIES = Cities.ALL;
 
     private Labels() {
     }
@@ -230,6 +233,9 @@ final class Labels {
     }
 
     static List<String> citiesWithAll() {
-        return Arrays.asList(null, "Bakı", "Sumqayıt", "Abşeron");
+        List<String> cities = new ArrayList<>();
+        cities.add(null);
+        cities.addAll(Cities.ALL);
+        return cities;
     }
 }

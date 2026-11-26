@@ -47,6 +47,14 @@ public final class SupabaseMediaRepository implements MediaRepository {
     }
 
     @Override
+    public String uploadMatingJpeg(AuthSession session, byte[] jpeg) {
+        requireJpeg(jpeg, ADOPTION_LIMIT);
+        String path = session.userId() + "/" + UUID.randomUUID() + ".jpg";
+        upload(session, "mating", path, jpeg);
+        return path;
+    }
+
+    @Override
     public String uploadAvatarJpeg(AuthSession session, byte[] jpeg) {
         requireJpeg(jpeg, AVATAR_LIMIT);
         String path = session.userId() + "/" + UUID.randomUUID() + ".jpg";

@@ -1,8 +1,12 @@
 package az.miyav.android.ui;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,8 +22,13 @@ import az.miyav.android.R;
 import az.miyav.android.databinding.DialogRateWalkerBinding;
 import az.miyav.android.databinding.FragmentWalkDetailBinding;
 import az.miyav.android.databinding.ItemWalkOfferBinding;
+import az.miyav.android.data.SyncOutboxEntry;
+import az.miyav.android.sync.OutboxPolicy;
+import az.miyav.android.sync.OutboxSyncWorker;
 import az.miyav.common.error.AppException;
+import az.miyav.common.error.PersistenceException;
 import az.miyav.common.error.ValidationException;
+import az.miyav.domain.location.GeoPoint;
 import az.miyav.domain.auth.AuthSession;
 import az.miyav.domain.auth.PendingAction;
 import az.miyav.domain.auth.ProtectedAction;
@@ -45,6 +54,8 @@ import java.util.UUID;
 public class WalkDetailFragment extends Fragment {
     private FragmentWalkDetailBinding binding;
     private UUID listingId;
+    private final Handler liveHandler = new Handler(Looper.getMainLooper());
+    private final Runnable liveTick = this::pullLive;
     private WalkListing listing;
     private WalkOffer myOffer;
     private boolean lastSignedIn;
@@ -109,6 +120,7 @@ public class WalkDetailFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        liveHandler.removeCallbacks(liveTick);
         binding = null;
         super.onDestroyView();
     }
@@ -259,6 +271,7 @@ public class WalkDetailFragment extends Fragment {
     private void renderStage(Loaded loaded, boolean owner, boolean walker, Instant now) {
         if (loaded.viewer == null || (!owner && !walker && myOffer == null)) {
             binding.stageCard.setVisibility(View.GONE);
+            stopLive();
             return;
         }
         Context context = requireContext();
@@ -326,6 +339,55 @@ public class WalkDetailFragment extends Fragment {
                 : stage == MyWalks.Stage.OFFERS_TO_REVIEW ? card -> binding.content.smoothScrollTo(0, binding.offersSection.getTop())
                 : null);
         binding.stageCard.setClickable(stage == MyWalks.Stage.AGREED || stage == MyWalks.Stage.OFFERS_TO_REVIEW);
+        followLive(owner && listing.walkerId().isPresent() && listing.status() == WalkListingStatus.ASSIGNED);
+    }
+
+    private void followLive(boolean on) {
+        liveHandler.removeCallbacks(liveTick);
+        if (binding == null) {
+            return;
+        }
+        if (!on) {
+            binding.liveView.setVisibility(View.GONE);
+            return;
+        }
+        binding.liveView.setVisibility(View.VISIBLE);
+        binding.liveView.setText(R.string.live_waiting);
+        liveHandler.post(liveTick);
+    }
+
+    private void pullLive() {
+        if (binding == null || listing == null || !isAdded()) {
+            return;
+        }
+        UUID id = listing.id();
+        Ui.run(this, () -> Ui.app(this).walkingService().ownerLive(Ui.app(this).auth().requireSession(), id), point -> {
+            if (binding == null) {
+                return;
+            }
+            if (point.isEmpty()) {
+                binding.liveView.setText(R.string.live_waiting);
+                binding.liveView.setOnClickListener(null);
+            } else {
+                GeoPoint here = point.get();
+                binding.liveView.setText(getString(R.string.live_here, here.latitude(), here.longitude()));
+                binding.liveView.setOnClickListener(view -> startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("geo:" + here.latitude() + "," + here.longitude()
+                                + "?q=" + here.latitude() + "," + here.longitude()))));
+            }
+            liveHandler.postDelayed(liveTick, 15_000);
+        }, code -> {
+            if (binding != null) {
+                liveHandler.postDelayed(liveTick, 15_000);
+            }
+        });
+    }
+
+    private void stopLive() {
+        liveHandler.removeCallbacks(liveTick);
+        if (binding != null) {
+            binding.liveView.setVisibility(View.GONE);
+        }
     }
 
     private void person(android.widget.TextView view, PublicProfile profile, UUID userId) {
@@ -463,12 +525,27 @@ public class WalkDetailFragment extends Fragment {
         busy(true);
         Ui.run(this, () -> {
             MiyavApplication app = Ui.app(this);
-            return app.walkListings().offer(app.auth().requireSession(), target, price, message);
+            try {
+                return app.walkListings().offer(app.auth().requireSession(), target, price, message);
+            } catch (PersistenceException exception) {
+                if (!"network.unavailable".equals(exception.code())) {
+                    throw exception;
+                }
+                SyncOutboxEntry entry = new SyncOutboxEntry();
+                entry.operation = OutboxSyncWorker.OFFER_WALK;
+                entry.payload = OutboxPolicy.encodeOffer(target.id(), price, message);
+                entry.createdAtEpochMs = System.currentTimeMillis();
+                app.database().outbox().insert(entry);
+                OutboxSyncWorker.enqueueNow(app);
+                return null;
+            }
         }, sent -> {
             busy(false);
             binding.offerInput.setText("");
-            Ui.snack(binding.getRoot(), R.string.wl_offer_sent);
-            load();
+            Ui.snack(binding.getRoot(), sent == null ? R.string.sync_offline : R.string.wl_offer_sent);
+            if (sent != null) {
+                load();
+            }
         }, code -> {
             busy(false);
             binding.messageView.setText(Codes.text(code));

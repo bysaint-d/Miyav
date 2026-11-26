@@ -17,6 +17,12 @@ public interface LiveUpdates {
     /** A notification was added for the signed-in member (new message, offer, application, broadcast). */
     Subscription watchNotifications(Supplier<AuthSession> session, Runnable onChange);
 
+    /**
+     * Insert, update or delete on a table the caller's row level security already allows.
+     * An empty filter listens to every visible row. The callback does not run on the UI thread.
+     */
+    Subscription watchChanges(Supplier<AuthSession> session, String table, String filter, Runnable onChange);
+
     interface Subscription extends AutoCloseable {
         /** True while joined; callers can poll less often then. */
         boolean live();
@@ -45,6 +51,11 @@ public interface LiveUpdates {
 
         @Override
         public Subscription watchNotifications(Supplier<AuthSession> session, Runnable onChange) {
+            return NONE;
+        }
+
+        @Override
+        public Subscription watchChanges(Supplier<AuthSession> session, String table, String filter, Runnable onChange) {
             return NONE;
         }
     };

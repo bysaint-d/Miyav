@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f7f5ef;
+  --forest: #183d32;
+  --mint: #ddebe1;
+  --paper: #ffffff;
+  --ink: #242923;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-cream: #f7f5ef;
+  --color-forest: #183d32;
+  --color-mint: #ddebe1;
+  --color-paper: #ffffff;
+  --color-ink: #242923;
+  --font-sans: var(--font-manrope);
+  --font-serif: var(--font-source-serif);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-manrope), sans-serif;
+  overflow-x: clip;
+}
+
+.app-shell {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.app-shell[data-theme="dark"] {
+  --cream: #121816;
+  --forest: #d7e4dc;
+  --mint: #1e3329;
+  --paper: #1c2420;
+  --ink: #f4f1ea;
+  color-scheme: dark;
+  background: #121816;
+  color: #f4f1ea;
+}
+
+.app-shell[data-theme="dark"] .bg-paper { background: #1c2420; }
+.app-shell[data-theme="dark"] .bg-cream { background: #121816; }
+.app-shell[data-theme="dark"] .bg-mint { background: #1e3329; }
+.app-shell[data-theme="dark"] .bg-forest { background: #d7e4dc; }
+.app-shell[data-theme="dark"] .text-forest { color: #d7e4dc; }
+.app-shell[data-theme="dark"] .text-cream { color: #102018; }
+.app-shell[data-theme="dark"] .text-ink { color: #f4f1ea; }
+
+::selection {
+  background: #183d32;
+  color: #f7f5ef;
+}
+
+:focus-visible {
+  outline: 2px solid #183d32;
+  outline-offset: 3px;
+}
+
+.wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .wrap {
+    padding-inline: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wrap {
+    padding-inline: 4rem;
+  }
+}

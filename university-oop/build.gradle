@@ -1,0 +1,11 @@
+plugins {
+    id "application"
+}
+
+application {
+    mainClass = "az.miyav.demo.Main"
+}
+
+dependencies {
+    implementation project(":shared:domain")
+}

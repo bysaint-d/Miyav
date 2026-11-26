@@ -370,7 +370,7 @@ public final class MyJobsPage extends UserPage {
         Spinner<Integer> minutes = new Spinner<>(WalkListingDetails.MIN_MINUTES, WalkListingDetails.MAX_MINUTES, 60, 15);
         TextField price = new TextField("10");
         ComboBox<String> city = new ComboBox<>();
-        city.getItems().setAll(Pet.SUPPORTED_CITIES);
+        city.getItems().setAll(az.miyav.domain.location.Cities.ALL);
         city.setValue("Bakı");
         TextArea notes = new TextArea();
         notes.setPromptText(text("user.jobs.notes_hint"));

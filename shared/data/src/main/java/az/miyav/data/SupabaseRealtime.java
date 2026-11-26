@@ -52,24 +52,42 @@ public final class SupabaseRealtime implements LiveUpdates {
         if (current == null) {
             return NONE;
         }
-        return open(session, "notifications", "user_id=eq." + current.userId(), onChange);
+        return open(session, "notifications", "user_id=eq." + current.userId(), "INSERT", onChange);
+    }
+
+    @Override
+    public Subscription watchChanges(Supplier<AuthSession> session, String table, String filter, Runnable onChange) {
+        if (session.get() == null) {
+            return NONE;
+        }
+        return open(session, table, filter, "*", onChange);
     }
 
     private Subscription open(Supplier<AuthSession> session, String table, String filter, Runnable onChange) {
+        return open(session, table, filter, "INSERT", onChange);
+    }
+
+    private Subscription open(Supplier<AuthSession> session, String table, String filter, String event, Runnable onChange) {
         if (!config.configured()) {
             return NONE;
         }
-        Channel channel = new Channel(session, table, filter, onChange);
+        Channel channel = new Channel(session, table, filter, event, onChange);
         channel.connect();
         return channel;
     }
 
     static JsonObject joinMessage(String topic, String table, String filter, String accessToken, String ref) {
+        return joinMessage(topic, table, filter, accessToken, ref, "INSERT");
+    }
+
+    static JsonObject joinMessage(String topic, String table, String filter, String accessToken, String ref, String changeEvent) {
         JsonObject change = new JsonObject();
-        change.addProperty("event", "INSERT");
+        change.addProperty("event", changeEvent == null || changeEvent.isBlank() ? "INSERT" : changeEvent);
         change.addProperty("schema", "public");
         change.addProperty("table", table);
-        change.addProperty("filter", filter);
+        if (filter != null && !filter.isBlank()) {
+            change.addProperty("filter", filter);
+        }
         JsonArray changes = new JsonArray();
         changes.add(change);
         JsonObject broadcast = new JsonObject();
@@ -104,6 +122,7 @@ public final class SupabaseRealtime implements LiveUpdates {
         private final Supplier<AuthSession> session;
         private final String table;
         private final String filter;
+        private final String changeEvent;
         private final Runnable onChange;
         private final String topic = "realtime:miyav-" + UUID.randomUUID();
         private volatile boolean closed;
@@ -113,10 +132,11 @@ public final class SupabaseRealtime implements LiveUpdates {
         private int ref;
         private int attempt;
 
-        Channel(Supplier<AuthSession> session, String table, String filter, Runnable onChange) {
+        Channel(Supplier<AuthSession> session, String table, String filter, String changeEvent, Runnable onChange) {
             this.session = session;
             this.table = table;
             this.filter = filter;
+            this.changeEvent = changeEvent;
             this.onChange = onChange;
         }
 
@@ -151,7 +171,7 @@ public final class SupabaseRealtime implements LiveUpdates {
                 return;
             }
             String joinRef = nextRef();
-            webSocket.send(joinMessage(topic, table, filter, current.accessToken(), joinRef).toString());
+            webSocket.send(joinMessage(topic, table, filter, current.accessToken(), joinRef, changeEvent).toString());
             synchronized (this) {
                 stopHeartbeat();
                 heartbeat = TIMER.scheduleAtFixedRate(() -> webSocket.send(

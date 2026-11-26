@@ -24,4 +24,8 @@ public interface MediaRepository {
     default void deleteAvatar(AuthSession session, String path) {
         throw new UnsupportedOperationException("deleteAvatar");
     }
+
+    default String uploadMatingJpeg(AuthSession session, byte[] jpeg) {
+        throw new UnsupportedOperationException("uploadMatingJpeg");
+    }
 }

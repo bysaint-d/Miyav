@@ -40,6 +40,7 @@ import az.miyav.application.LocationService;
 import az.miyav.application.MessagingService;
 import az.miyav.application.MyPetsService;
 import az.miyav.application.PlacesService;
+import az.miyav.domain.repository.MarketplaceRepository;
 import az.miyav.application.SafetyService;
 import az.miyav.application.TelegramVerification;
 import az.miyav.application.UnavailableTelegramVerification;
@@ -85,6 +86,7 @@ public class MiyavApplication extends Application {
     private MyPetsService myPets;
     private SafetyService safety;
     private PlacesService places;
+    private MarketplaceRepository marketplace;
     private WalkTracker walkTracker;
     private PushService push;
     private LiveUpdates live;
@@ -125,6 +127,7 @@ public class MiyavApplication extends Application {
         myPets = new MyPetsService(backend.ownPets());
         safety = new SafetyService(backend.safety());
         places = new PlacesService(backend.places(), time);
+        marketplace = backend.marketplace();
         push = new PushService(backend.pushDevices());
         premium = new PremiumService(backend.premium(), access);
         payouts = new PayoutService(backend.payouts());
@@ -171,6 +174,10 @@ public class MiyavApplication extends Application {
     /** Nearest vets and pet shops. */
     public PlacesService places() {
         return places;
+    }
+
+    public MarketplaceRepository marketplace() {
+        return marketplace;
     }
 
     /** Reports and blocks; also filters blocked members out of lists. */

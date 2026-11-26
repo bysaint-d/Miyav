@@ -269,6 +269,22 @@
                         app:icon="@drawable/ic_document" />
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/matingButton"
+                        style="@style/Widget.Miyav.Button.Row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_mating"
+                        app:icon="@drawable/ic_heart" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/coverButton"
+                        style="@style/Widget.Miyav.Button.Row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_cover"
+                        app:icon="@drawable/ic_shield" />
+
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/applicationsButton"
                         style="@style/Widget.Miyav.Button.Row"
                         android:layout_width="match_parent"

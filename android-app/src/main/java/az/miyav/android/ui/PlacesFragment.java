@@ -45,6 +45,7 @@ import java.util.UUID;
  */
 public class PlacesFragment extends Fragment {
     private static final String STATE_SHOPS = "places_shops";
+    private static final String STATE_KIND = "places_kind";
     private static final String STATE_MAP = "places_map";
     private static final String STATE_FILTER = "places_filter";
     private static final int CAMERA_PLACES = 3;
@@ -70,14 +71,21 @@ public class PlacesFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentPlacesBinding.inflate(inflater, container, false);
         if (savedInstanceState != null) {
-            kind = savedInstanceState.getBoolean(STATE_SHOPS) ? Place.Kind.PET_SHOP : Place.Kind.VET;
+            String savedKind = savedInstanceState.getString(STATE_KIND);
+            kind = savedKind == null
+                    ? (savedInstanceState.getBoolean(STATE_SHOPS) ? Place.Kind.PET_SHOP : Place.Kind.VET)
+                    : Place.Kind.fromDatabase(savedKind);
             mapMode = savedInstanceState.getBoolean(STATE_MAP);
             filter = PlacesService.Filter.values()[savedInstanceState.getInt(STATE_FILTER, 0)];
         }
-        binding.kindGroup.check(kind == Place.Kind.VET ? R.id.kindVets : R.id.kindShops);
-        binding.kindGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                kind = checkedId == R.id.kindShops ? Place.Kind.PET_SHOP : Place.Kind.VET;
+        binding.kindChips.check(chipId(kind));
+        binding.kindChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                return;
+            }
+            Place.Kind next = kindOf(checkedIds.get(0));
+            if (next != kind) {
+                kind = next;
                 selected = null;
                 cameraPlaced = false;
                 load();
@@ -137,6 +145,7 @@ public class PlacesFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putString(STATE_KIND, kind.databaseValue());
         outState.putBoolean(STATE_SHOPS, kind == Place.Kind.PET_SHOP);
         outState.putBoolean(STATE_MAP, mapMode);
         outState.putInt(STATE_FILTER, filter.ordinal());
@@ -210,8 +219,7 @@ public class PlacesFragment extends Fragment {
             shown = nearby;
             adapter.replace(nearby);
             binding.placeList.scrollToPosition(0);
-            binding.summaryView.setText(getResources().getQuantityString(
-                    kind == Place.Kind.VET ? R.plurals.places_count_vets : R.plurals.places_count_shops, nearby.size(), nearby.size()));
+            binding.summaryView.setText(getString(R.string.places_count, nearby.size()));
             int empty = filter == PlacesService.Filter.ALL ? R.string.places_empty : R.string.places_empty_filtered;
             if (nearby.isEmpty()) {
                 States.message(binding.state, empty, null);
@@ -391,7 +399,8 @@ public class PlacesFragment extends Fragment {
 
     /** Vector symbols render the same on every Android version; newer emoji show as empty boxes on older phones. */
     private static int symbol(Place place) {
-        return place.kind() == Place.Kind.VET ? R.drawable.ic_vet : R.drawable.ic_paw;
+        return place.kind() == Place.Kind.VET || place.kind() == Place.Kind.HOSPITAL || place.kind() == Place.Kind.PHARMACY
+                ? R.drawable.ic_vet : R.drawable.ic_paw;
     }
 
     /** Partners get a large marker with a sun-yellow ring, drawn above the others. */
@@ -401,7 +410,7 @@ public class PlacesFragment extends Fragment {
             int ring = ContextCompat.getColor(context, picked ? R.color.brand_coral : R.color.brand_sun);
             return MapSupport.iconMarker(context, symbol(place), ink, ContextCompat.getColor(context, R.color.surface), ring, 68);
         }
-        int fill = ContextCompat.getColor(context, place.kind() == Place.Kind.VET ? R.color.pastel_mint : R.color.pastel_peach);
+        int fill = ContextCompat.getColor(context, medical(place) ? R.color.pastel_mint : R.color.pastel_peach);
         int ring = ContextCompat.getColor(context, picked ? R.color.brand_coral : R.color.surface);
         return MapSupport.iconMarker(context, symbol(place), ink, fill, ring, 48);
     }
@@ -445,7 +454,7 @@ public class PlacesFragment extends Fragment {
         Place place = nearby.place();
         view.iconView.setImageResource(symbol(place));
         view.iconView.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context,
-                place.kind() == Place.Kind.VET ? R.color.pastel_mint : R.color.pastel_peach)));
+                medical(place) ? R.color.pastel_mint : R.color.pastel_peach)));
         view.nameView.setText(place.sponsored() ? "★ " + place.name() : place.name());
         if (place.open24h()) {
             badge(view, R.string.places_open_24h, R.color.pastel_peach, R.color.brand_coral_dark);
@@ -489,6 +498,48 @@ public class PlacesFragment extends Fragment {
     }
 
     /** The OpenStreetMap credit as the last row, clear of the walk button over the tab bar. */
+    private static boolean medical(Place place) {
+        return place.kind() == Place.Kind.VET || place.kind() == Place.Kind.HOSPITAL || place.kind() == Place.Kind.PHARMACY;
+    }
+
+    private static int chipId(Place.Kind kind) {
+        return switch (kind) {
+            case PET_SHOP -> R.id.kindChipShop;
+            case GROOMING -> R.id.kindChipGrooming;
+            case HOTEL -> R.id.kindChipHotel;
+            case HOSPITAL -> R.id.kindChipHospital;
+            case PHARMACY -> R.id.kindChipPharmacy;
+            case TRAINING -> R.id.kindChipTraining;
+            case TRANSPORT -> R.id.kindChipTransport;
+            case VET -> R.id.kindChipVet;
+        };
+    }
+
+    private static Place.Kind kindOf(int id) {
+        if (id == R.id.kindChipShop) {
+            return Place.Kind.PET_SHOP;
+        }
+        if (id == R.id.kindChipGrooming) {
+            return Place.Kind.GROOMING;
+        }
+        if (id == R.id.kindChipHotel) {
+            return Place.Kind.HOTEL;
+        }
+        if (id == R.id.kindChipHospital) {
+            return Place.Kind.HOSPITAL;
+        }
+        if (id == R.id.kindChipPharmacy) {
+            return Place.Kind.PHARMACY;
+        }
+        if (id == R.id.kindChipTraining) {
+            return Place.Kind.TRAINING;
+        }
+        if (id == R.id.kindChipTransport) {
+            return Place.Kind.TRANSPORT;
+        }
+        return Place.Kind.VET;
+    }
+
     private static final class Attribution extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @NonNull
         @Override

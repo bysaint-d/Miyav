@@ -7,6 +7,7 @@ import az.miyav.domain.auth.AuthSession;
 import az.miyav.domain.pet.PetSpecies;
 import az.miyav.domain.repository.WalkListingRepository;
 import az.miyav.domain.walk.MyWalks;
+import az.miyav.domain.walk.WalkCoverRequest;
 import az.miyav.domain.walk.WalkListing;
 import az.miyav.domain.walk.WalkListingDetails;
 import az.miyav.domain.walk.WalkListingStatus;
@@ -221,6 +222,28 @@ public final class WalkListingService {
             result.put(rating.walkerId(), rating);
         }
         return result;
+    }
+
+    /** Owner pays the agreed walk plus the flat cover, by M10 or card. The server stores the amount. */
+    public void requestCover(AuthSession session, WalkListing listing, String method) {
+        requireOwner(session, listing);
+        if (listing.status() != WalkListingStatus.ASSIGNED) {
+            throw new ValidationException("walk.listing_closed");
+        }
+        if (!"m10".equals(method) && !"card".equals(method)) {
+            throw new ValidationException("premium.method");
+        }
+        listings.requestCover(session, listing.id(), method);
+    }
+
+    public List<WalkCoverRequest> pendingCovers(AuthSession session) {
+        requireSession(session);
+        return listings.pendingCovers(session);
+    }
+
+    public void receiveCover(AuthSession session, UUID id) {
+        requireSession(session);
+        listings.receiveCover(session, id);
     }
 
     private static void requireOwner(AuthSession session, WalkListing listing) {

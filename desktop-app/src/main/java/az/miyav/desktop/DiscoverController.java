@@ -6,6 +6,7 @@ import az.miyav.common.locale.LocaleCode;
 import az.miyav.domain.auth.AuthSession;
 import az.miyav.domain.auth.PendingAction;
 import az.miyav.domain.auth.ProtectedAction;
+import az.miyav.domain.location.Cities;
 import az.miyav.domain.pet.AgeRange;
 import az.miyav.domain.pet.Pet;
 import az.miyav.domain.pet.PetFilters;
@@ -187,7 +188,7 @@ public final class DiscoverController {
         species.setOnAction(event -> reload());
         List<String> cities = new ArrayList<>();
         cities.add(null);
-        cities.addAll(List.of("Bakı", "Sumqayıt", "Abşeron"));
+        cities.addAll(Cities.ALL);
         city.getItems().setAll(cities);
         city.setConverter(converter(value -> value == null ? graph.text("filter.all") : value));
         city.getSelectionModel().selectFirst();
@@ -243,7 +244,7 @@ public final class DiscoverController {
             pages.put(page.id(), page);
         }
         ToggleGroup group = new ToggleGroup();
-        tabs.put(DISCOVER, tab(group, DISCOVER, "🔎", "user.nav.discover"));
+        tabs.put(DISCOVER, tab(group, DISCOVER, "🏠", "user.nav.discover"));
         for (UserPage page : pages.values()) {
             tabs.put(page.id(), tab(group, page.id(), page.icon(), page.titleKey()));
         }

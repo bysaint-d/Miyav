@@ -5,10 +5,17 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/** A vet clinic or a shop selling pet food and supplies, shown on the Vets tab. */
+/** A pet business on the Services map. Rows are real places maintained by admins, never invented here. */
 public final class Place {
     public enum Kind {
-        VET("vet"), PET_SHOP("pet_shop");
+        VET("vet"),
+        PET_SHOP("pet_shop"),
+        GROOMING("grooming"),
+        HOTEL("hotel"),
+        HOSPITAL("hospital"),
+        PHARMACY("pharmacy"),
+        TRAINING("training"),
+        TRANSPORT("transport");
 
         private final String databaseValue;
 

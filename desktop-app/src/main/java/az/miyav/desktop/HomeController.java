@@ -4,10 +4,10 @@ import az.miyav.common.error.AppException;
 import az.miyav.common.locale.LocaleCode;
 import az.miyav.desktop.admin.AdminSection;
 import az.miyav.desktop.admin.AdoptionSection;
+import az.miyav.desktop.admin.CoverSection;
 import az.miyav.desktop.admin.Components;
 import az.miyav.desktop.admin.ConsoleContext;
 import az.miyav.desktop.admin.MessagesSection;
-import az.miyav.desktop.admin.NearMeSection;
 import az.miyav.desktop.admin.NotificationsSection;
 import az.miyav.desktop.admin.OverviewSection;
 import az.miyav.desktop.admin.PetsSection;
@@ -19,7 +19,9 @@ import az.miyav.desktop.admin.UsersSection;
 import az.miyav.desktop.admin.WalkingSection;
 import az.miyav.desktop.admin.WithdrawalsSection;
 import az.miyav.domain.auth.ProtectedAction;
+import az.miyav.domain.repository.LiveUpdates;
 import az.miyav.security.AccessPolicy;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -31,6 +33,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +49,7 @@ public final class HomeController {
     private final Map<String, ToggleButton> navigation = new LinkedHashMap<>();
     private final ToggleGroup navGroup = new ToggleGroup();
     private AdminSection current;
+    private final List<LiveUpdates.Subscription> live = new ArrayList<>();
     @FXML private VBox sidebar;
     @FXML private Label title;
     @FXML private Label subtitle;
@@ -68,12 +72,14 @@ public final class HomeController {
         }
         ConsoleContext context = new ConsoleContext(graph, graph.insights(), status::setText, this::open,
                 this::sessionLost, () -> content.getScene().getWindow());
-        register(new OverviewSection(context), new WalkingSection(context), new NearMeSection(context),
+        register(new OverviewSection(context), new WalkingSection(context),
                 new AdoptionSection(context), new PetsSection(context), new UsersSection(context),
                 new PlacesSection(context), new PremiumSection(context), new WithdrawalsSection(context),
+                new CoverSection(context),
                 new MessagesSection(context), new ReportsSection(context), new NotificationsSection(context),
                 new SettingsSection(context, this::selectLocale, this::signOut, app::showDiscover));
         buildSidebar();
+        startLive();
         open("overview", null);
     }
 
@@ -90,8 +96,11 @@ public final class HomeController {
         VBox brand = new VBox(2, wordmark, tagline);
         brand.setStyle("-fx-padding: 0 8 18 12;");
         sidebar.getChildren().add(brand);
-        group("console.group_community", List.of("overview", "walking", "nearme"));
-        group("console.group_content", List.of("adoption", "premium", "pets", "users", "places"));
+        group("console.group_dashboard", List.of("overview"));
+        group("console.group_people", List.of("users", "pets"));
+        group("console.group_listings", List.of("adoption", "premium"));
+        group("console.group_services", List.of("places"));
+        group("console.group_bookings", List.of("walking", "covers", "withdrawals"));
         group("console.group_safety", List.of("messages", "reports", "notifications"));
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -157,6 +166,7 @@ public final class HomeController {
     }
 
     private void signOut() {
+        stopLive();
         try {
             app.graph().session().signOut();
         } catch (AppException exception) {
@@ -166,8 +176,38 @@ public final class HomeController {
     }
 
     private void sessionLost() {
+        stopLive();
         app.graph().session().expire();
         app.showDiscover();
+    }
+
+    /** Live rows the admin can already read. The callback only refreshes the open section. */
+    private void startLive() {
+        stopLive();
+        live.add(watch("adoption_listings", "adoption", "premium"));
+        live.add(watch("bookings", "walking", "covers"));
+        live.add(watch("messages", "messages"));
+        live.add(watch("notifications", "notifications", "reports"));
+    }
+
+    private LiveUpdates.Subscription watch(String table, String... sectionsToRefresh) {
+        return app.graph().live().watchChanges(() -> app.graph().session().viewer(), table, "", () ->
+                Platform.runLater(() -> {
+                    if (current != null && java.util.Arrays.asList(sectionsToRefresh).contains(current.id())) {
+                        current.refresh();
+                    }
+                }));
+    }
+
+    void dispose() {
+        stopLive();
+    }
+
+    private void stopLive() {
+        for (LiveUpdates.Subscription subscription : live) {
+            subscription.close();
+        }
+        live.clear();
     }
 
     private void showDenied() {

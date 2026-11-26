@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "title": "MIYAV — heyvanın daha yaxşı dünyası",
+    "description": "Azərbaycanda gəzdirmə, sahibləndirmə, yaxın baytar və zoomağaza. Sahiblər və gəzdirənlər üçün Android tətbiqi."
+  },
+  "nav": {
+    "features": "İmkanlar",
+    "how": "Necə işləyir",
+    "about": "Haqqımızda",
+    "download": "Yüklə",
+    "language": "Dil",
+    "open": "Menyunu aç",
+    "close": "Menyunu bağla",
+    "skip": "Məzmuna keç",
+    "app": "Tətbiq"
+  },
+  "hero": {
+    "kicker": "Azərbaycan",
+    "title": "Sənin heyvanın daha yaxşı bir dünyaya layiqdir.",
+    "subtitle": "Heyvanına lazım olan hər şey, həmişəkindən daha yaxın.",
+    "discover": "MIYAV-ı kəşf et",
+    "explore": "Tətbiqə bax",
+    "imageAlt": "Daş yolun üstündə oturub lalə tutan qızılı it."
+  },
+  "intro": {
+    "kicker": "Ekosistem",
+    "title": "Heyvan, sahibi və ətraf — bir yerdə.",
+    "body": "MIYAV Azərbaycan üçün bağlı bir heyvan ekosistemidir. Gəzdirmə sorğusu, sahibləndirmə elanı, yaxın baytar və zoomağaza eyni Android tətbiqindədir. Elanlara və xidmətlərə hesab açmadan baxmaq olar.",
+    "places": "Bakı, Sumqayıt, Abşeron, Gəncə, Mingəçevir, Şəki, Quba, Lənkəran, Şirvan və Naxçıvan.",
+    "items": [
+      {
+        "index": "01",
+        "title": "Gəzdirmə",
+        "text": "Sorğu, təklif, razılaşma və gəzinti boyu marşrut."
+      },
+      {
+        "index": "02",
+        "title": "Sahibləndirmə",
+        "text": "Ev axtaran it və pişik: foto, filtr və müraciət."
+      },
+      {
+        "index": "03",
+        "title": "Yaxınlıqda",
+        "text": "Baytar və zoomağaza: siyahı, xəritə, zəng və yol."
+      }
+    ]
+  },
+  "walking": {
+    "kicker": "Gəzdirmə",
+    "title": "Etibarlı gəzinti, açıq şərtlərlə.",
+    "body": "Sahib heyvanı, vaxtı, müddəti, ərazini və saatlıq qiyməti yazır. Gəzdirənlər təklif və ya əks-təklif göndərir. Birini seçirsən, tətbiqdə yazışırsan və gəzinti gedəndə marşrutu izləyirsən. Dəqiq yer yalnız həmin heyvanın sahibinə görünür və gəzinti bitəndə silinir. Sonra 1-dən 5-ə qədər qiymət yazmaq olar.",
+    "imageAlt": "Torpaq yolda kameraya tərəf qaçan iki it.",
+    "points": [
+      "Gəzinti sorğusu yarat",
+      "Təklif və əks-təklif al",
+      "Gəzinti boyu marşrutu izlə",
+      "Bitəndə gəzdirəni qiymətləndir"
+    ]
+  },
+  "near": {
+    "kicker": "Yaxınlıqda",
+    "title": "Yaxınındakı qayğı, bir baxışda.",
+    "body": "Gəzdirənlər, baytarlar və zoomağazalar ətrafında görünür. Açıq olanı süz, zəng et və ya yolu aç. Baxmaq üçün hesab lazım deyil.",
+    "note": "Xəritə görünüşünün illüstrasiyasıdır. Canlı xəritə deyil.",
+    "cards": [
+      {
+        "title": "Gəzdirən",
+        "text": "Sorğuna təklif göndərir. Orta qiymət tamamlanmış gəzintilərdən yığılır."
+      },
+      {
+        "title": "Baytar",
+        "text": "Siyahı və ya xəritə. Zəng, mesaj və ya yol."
+      },
+      {
+        "title": "Zoomağaza",
+        "text": "Yaxın mağazalar klinikalarla eyni baxışdadır."
+      }
+    ]
+  },
+  "adoption": {
+    "kicker": "Sahibləndirmə",
+    "title": "Ev axtaran heyvan. Onu gözləyən insan.",
+    "body": "İt və pişik elanlarında foto, filtr və sevimlilər var. İrəli getmək istəyəndə müraciət yazırsan. Baxmaq üçün hesab lazım deyil. Elanın yeri təxminən 100 metr dəqiqlikdədir, tam ünvan görünmür.",
+    "imageAlt": "İsti gün işığında bir-birinə söykənmiş it və pişik."
+  },
+  "services": {
+    "kicker": "Xidmətlər",
+    "title": "Baytar, mağaza və yaxın qayğı.",
+    "body": "Heyvanın yanında duran yerlər: klinika, zoomağaza və gəzintinin ətrafındakı xidmətlər.",
+    "items": [
+      {
+        "title": "Baytarlıq",
+        "text": "Yaxın klinikalar. Açıq olanı seç, zəng et və ya yolu aç.",
+        "imageAlt": "Axşam işığında qaçan balaca it."
+      },
+      {
+        "title": "Zoomağazalar",
+        "text": "Yem və gündəlik ləvazimat, eyni yaxınlıq baxışında.",
+        "imageAlt": "Pəncələrini bambuğun üstünə qoymuş ağ-qara pişik."
+      },
+      {
+        "title": "Yaxın xidmətlər",
+        "text": "Siyahı və xəritə eyni yerləri göstərir. Qonaq da hər ikisinə baxa bilər.",
+        "imageAlt": "Sahildə dayaz suda qaçan it."
+      }
+    ]
+  },
+  "how": {
+    "kicker": "Necə işləyir",
+    "title": "Üç sakit addım.",
+    "steps": [
+      {
+        "index": "01",
+        "title": "Heyvanının profilini yarat.",
+        "text": "Qayğısına qaldığın heyvanı əlavə et. Gəzinti sorğusu və sahibləndirmə elanı buradan başlayır."
+      },
+      {
+        "index": "02",
+        "title": "Yaxın xidmətləri və gəzdirənləri kəşf et.",
+        "text": "Klinikalar, zoomağazalar və heyvan gəzdirən insanlar ətrafında görünür."
+      },
+      {
+        "index": "03",
+        "title": "Əlaqə qur və daha yaxşı bir heyvan təcrübəsi yaşa.",
+        "text": "Təklifi qəbul et, tətbiqdə yazış və ya sahibləndirmə müraciəti göndər."
+      }
+    ]
+  },
+  "app": {
+    "kicker": "Tətbiq",
+    "title": "Telefonda, sakit və aydın.",
+    "body": "MIYAV Android 8.0 və sonrakı üçündür. Fotoşəkil 1.8 buraxılışının Elanlar ekranıdır. Yanındakı telefon Baytar bölməsinin quruluşudur, ekran görüntüsü deyil.",
+    "shotAlt": "MIYAV Android tətbiqində gəzdirmə elanı göstərən Elanlar ekranı.",
+    "shotCaption": "Buraxılış 1.8 — Elanlar",
+    "composeCaption": "Baytar bölməsinin quruluşu. Ekran görüntüsü deyil.",
+    "screen": {
+      "title": "Baytar",
+      "subtitle": "Yaxın klinika və zoomağaza",
+      "list": "Siyahı",
+      "map": "Xəritə",
+      "vet": "Baytar",
+      "vetNote": "Siyahıda və ya xəritədə",
+      "shop": "Zoomağaza",
+      "shopNote": "Zəng, mesaj və ya yol"
+    },
+    "tabs": ["Ana səhifə", "Xidmətlər", "NearMe", "Mesajlar", "Profil"]
+  },
+  "cta": {
+    "title": "Daha yaxşı günlər MIYAV ilə başlayır.",
+    "body": "Android tətbiqini yüklə. Google Play hələ açılmayıb.",
+    "button": "Android üçün yüklə",
+    "releaseNote": "Google Play hələ açılmayıb. Düymə ən son Android buraxılışını açır.",
+    "playNote": "MIYAV-ı Google Play-dən yüklə."
+  },
+  "footer": {
+    "blurb": "Azərbaycanda heyvan gəzdirmə, sahibləndirmə və yaxın qayğı.",
+    "explore": "Bölmələr",
+    "contact": "Əlaqə",
+    "github": "GitHub",
+    "release": "Android buraxılışı",
+    "privacy": "Məxfilik",
+    "terms": "Şərtlər",
+    "delete": "Hesabı silmək",
+    "rights": "© 2026 MIYAV",
+    "photos": "Fotoşəkillər: Unsplash"
+  },
+  "privacy": {
+    "title": "Məxfilik",
+    "paragraphs": [
+      "Hesab açmadan elanlara baxanda sənin haqqında hesab saxlamırıq. Bəyəndiyin elanlar yalnız bu telefondadır.",
+      "Hesab açanda e-poçt, ad və profil saxlanılır. E-poçt və yazışmalar hamıya göstərilmir.",
+      "Elandakı yer təxminən 100 metr dəqiqlikdədir. Tam ünvan görünmür. Telefon nömrən yalnız sən icazə versən görünür.",
+      "Gəzinti gedəndə dəqiq yer yalnız həmin heyvanın sahibinə göstərilir və gəzinti bitəndə silinir.",
+      "Ödəniş çekini yalnız sən və MIYAV administratorları görür. Kiməsə şikayət olanda moderator söhbətə baxa bilər. Bu baxış qeydə alınır.",
+      "Hesabı tətbiqdə belə silirsən: Profil → Tənzimləmələr → Hesabı sil. Profil, elanlar, müraciətlər, mesajlar və şəkillər silinir."
+    ]
+  },
+  "terms": {
+    "title": "Şərtlər",
+    "paragraphs": [
+      "MIYAV Azərbaycanda heyvan gəzdirmək, sahibləndirmə elanı vermək və yaxın baytar ilə zoomağazanı tapmaq üçündür.",
+      "Gəzintinin qiyməti sorğuda yazılır. Razılaşmadan sonra həmin məbləğ MIYAV üzərindən ödənilir. MIYAV gəzdirənə ödəyəndə 10 faiz saxlayır.",
+      "Elanlara, baytarlara və mağazalara hesab olmadan baxmaq olar. Elan, mesaj və ödəniş üçün hesab lazımdır.",
+      "Elan yeri təxminən 100 metr dəqiqlikdə göstərilir. Tam ünvan açıq deyil.",
+      "Hesab silinəndə profil, elanlar, müraciətlər, mesajlar və şəkillər silinir. Bunu tətbiqdə və ya «Hesabı silmək» səhifəsindəki yolla etmək olar."
+    ]
+  },
+  "deleteAccount": {
+    "title": "Hesabı silmək",
+    "paragraphs": [
+      "Tətbiq telefonda varsa: Profil → Tənzimləmələr → Hesabı sil. Bu, profili, elanları, müraciətləri, mesajları və şəkilləri silir.",
+      "Tətbiq yoxdursa, hesabındakı e-poçtdan saytdakı GitHub anbarına yaz və bu səhifənin ünvanını göndər. Administrator eyni silməni edir. Administrator hesabı silinmir."
+    ]
+  },
+  "studio": {
+    "title": "MIYAV",
+    "home": "Ana səhifə",
+    "near": "NearMe",
+    "services": "Xidmətlər",
+    "messages": "Mesajlar",
+    "profile": "Profil",
+    "homeLead": "Gəzinti, sahibləndirmə, yaxın xidmətlər və cütləşmə eyni yerdədir.",
+    "servicesLead": "Kateqoriyalar. Burada uydurma müəssisə siyahısı yoxdur.",
+    "emptyPlaces": "Bu kateqoriyada hələ təsdiqlənmiş yer yoxdur.",
+    "messagesEmpty": "Söhbətlər yalnız iştirakçılara açıqdır. Bu veb görünüşdə mesaj saxlanmır.",
+    "matingTitle": "Cütləşmə",
+    "matingBody": "Sağlamlıq, peyvənd və nəsil qeydlərini sahibi yazır. Bu, baytar arayışı deyil.",
+    "name": "Heyvanın adı",
+    "breed": "Cins",
+    "age": "Yaş (ay)",
+    "weight": "Çəki, kq",
+    "description": "Təsvir",
+    "health": "Sağlamlıq qeydi",
+    "photo": "Şəkil",
+    "publish": "Elanı yoxla",
+    "saved": "Məlumat bu brauzerdə saxlanıldı. Serverə yazılmadı.",
+    "invalid": "Ad, cins, yaş, çəki, təsvir və bir şəkil lazımdır.",
+    "quoteTitle": "Qiymət bölgüsü",
+    "price": "Qiymət, AZN",
+    "platform": "Platforma",
+    "provider": "Xidmətçi",
+    "testNote": "Test mühiti. Kart tutulmur.",
+    "theme": "Qaranlıq",
+    "vet": "Baytar",
+    "shop": "Mağaza",
+    "grooming": "Qulluq",
+    "hotel": "Otel",
+    "hospital": "Xəstəxana",
+    "pharmacy": "Aptek",
+    "training": "Təlim",
+    "transport": "Daşıma"
+  },
+  "browse": {
+    "title": "Elanlar",
+    "lead": "İctimai elanlar və xidmət yerləri. Baxmaq üçün hesab lazım deyil.",
+    "search": "Axtar",
+    "adoption": "Sahibləndirmə",
+    "empty": "Bu bölmədə açıq elan yoxdur.",
+    "missing": "Sayt Supabase ünvanı və publishable açar olmadan canlı məlumat göstərə bilməz.",
+    "error": "Məlumat yüklənmədi.",
+    "loading": "Yüklənir",
+    "email": "E-poçt",
+    "password": "Şifrə",
+    "signIn": "Daxil ol",
+    "signOut": "Çıx",
+    "mine": "Mənim elanlarım",
+    "signedIn": "Hesab",
+    "detail": "Ətraflı"
+  },
+  "account": {
+    "profile": "Profil",
+    "listings": "Elanlar",
+    "pets": "Heyvanlar",
+    "favorites": "Seçilmişlər",
+    "bookings": "Sifarişlər",
+    "messages": "Mesajlar",
+    "notifications": "Bildirişlər",
+    "wallet": "Hesab",
+    "signOut": "Çıx",
+    "loading": "Gözləyin",
+    "error": "Əməliyyat alınmadı",
+    "confirmEmail": "E-poçtunuza təsdiq məktubu göndərildi. Profil sətiri təsdiqdən sonra yaranır.",
+    "recoverSent": "Şifrə bərpası məktubu göndərildi.",
+    "register": "Qeydiyyat",
+    "signIn": "Daxil ol",
+    "recover": "Şifrəni unutdum",
+    "name": "Ad",
+    "save": "Saxla",
+    "saved": "Saxlanıldı",
+    "archive": "Arxivlə",
+    "publish": "Elan yarat",
+    "draft": "Şəkil yoxdursa elan qaralama qalır və ictimai siyahıda görünmür.",
+    "send": "Göndər",
+    "password": "Şifrə",
+    "reset": "Yeni şifrə",
+    "statusDraft": "Qaralama — ictimai siyahıda görünmür",
+    "statusActive": "Aktiv — ictimai siyahıdadır",
+    "statusAdopted": "Sahibləndirilib",
+    "statusDeleted": "Gizlədilib — ictimai siyahıda yoxdur"
+  }
+}

@@ -32,6 +32,8 @@ public final class SupabaseWalkRepository implements WalkRepository {
     }.getType();
     private static final Type PET_ROWS = new TypeToken<List<PetRow>>() {
     }.getType();
+    private static final Type LIVE_ROWS = new TypeToken<List<LiveRow>>() {
+    }.getType();
     private final SupabaseClient client;
 
     public SupabaseWalkRepository(SupabaseClient client) {
@@ -92,6 +94,17 @@ public final class SupabaseWalkRepository implements WalkRepository {
         JsonObject body = new JsonObject();
         body.addProperty("p_status", status.databaseValue());
         return one(rpc(session, "set_walk_status", body));
+    }
+
+    @Override
+    public Optional<GeoPoint> ownerLive(AuthSession session, UUID listingId) {
+        JsonObject body = new JsonObject();
+        body.addProperty("p_listing", listingId.toString());
+        List<LiveRow> rows = client.gson().fromJson(rpc(session, "owner_walk_live", body).body(), LIVE_ROWS);
+        if (rows == null || rows.isEmpty() || rows.get(0).latitude == null || rows.get(0).longitude == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new GeoPoint(rows.get(0).latitude, rows.get(0).longitude));
     }
 
     @Override
@@ -238,6 +251,11 @@ public final class SupabaseWalkRepository implements WalkRepository {
         Double start_lng;
         Double end_lat;
         Double end_lng;
+    }
+
+    private static final class LiveRow {
+        Double latitude;
+        Double longitude;
     }
 
     private static final class RouteRow {

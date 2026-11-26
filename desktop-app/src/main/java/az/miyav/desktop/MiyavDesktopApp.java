@@ -25,6 +25,7 @@ public final class MiyavDesktopApp extends Application {
     private DesktopGraph graph;
     private String screen = "discover.fxml";
     private DiscoverController discover;
+    private HomeController console;
 
     @Override
     public void start(Stage stage) {
@@ -91,6 +92,10 @@ public final class MiyavDesktopApp extends Application {
             discover.dispose();
             discover = null;
         }
+        if (console != null) {
+            console.dispose();
+            console = null;
+        }
         FXMLLoader loader = new FXMLLoader(MiyavDesktopApp.class.getResource(fxml));
         loader.setControllerFactory(type -> {
             if (type == DiscoverController.class) {
@@ -98,7 +103,8 @@ public final class MiyavDesktopApp extends Application {
                 return discover;
             }
             if (type == HomeController.class) {
-                return new HomeController(this);
+                console = new HomeController(this);
+                return console;
             }
             throw new IllegalArgumentException(type.getName());
         });

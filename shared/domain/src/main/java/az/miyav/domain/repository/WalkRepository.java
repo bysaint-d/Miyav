@@ -28,6 +28,9 @@ public interface WalkRepository {
 
     Optional<WalkSession> current(AuthSession session);
 
+    /** Exact point of the assigned walker, only for the listing owner while that walk is live. */
+    Optional<GeoPoint> ownerLive(AuthSession session, UUID listingId);
+
     List<Walker> nearby(AuthSession session);
 
     /** The caller's own walks, newest first. */

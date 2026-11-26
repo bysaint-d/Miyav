@@ -119,6 +119,15 @@ public final class WalkingService {
         return walks.current(session);
     }
 
+    /** The listing owner's live view of the assigned walker. Empty until that walker has started. */
+    public Optional<GeoPoint> ownerLive(AuthSession session, UUID listingId) {
+        requireSession(session);
+        if (listingId == null) {
+            throw new ValidationException("validation.pet");
+        }
+        return walks.ownerLive(session, listingId);
+    }
+
     /** Nearby walkers. Empty unless the caller is walking: location is shared both ways or not at all. */
     public List<Walker> nearby(AuthSession session) {
         requireSession(session);
