@@ -28,7 +28,9 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: gradle
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - name: Lint, unit tests and debug APK
         run: ./gradlew :android-app:lintDebug :android-app:testDebugUnitTest :android-app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
