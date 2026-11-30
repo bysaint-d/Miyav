@@ -18,6 +18,7 @@ import az.miyav.domain.auth.PendingAction;
 import az.miyav.domain.auth.ProtectedAction;
 import az.miyav.domain.pet.Pet;
 import az.miyav.domain.user.PublicProfile;
+import az.miyav.domain.walk.MemberStats;
 
 import java.util.List;
 import java.util.UUID;
@@ -47,7 +48,7 @@ public class PublicProfileFragment extends Fragment {
         ScreenCache.Publisher cached = Ui.app(this).cache().publisher(userId);
         if (cached != null) {
             AuthSession viewer = Ui.app(this).auth().viewer();
-            show(userId, new Loaded(cached.profile, cached.listings, viewer != null && userId.equals(viewer.userId()), viewer == null));
+            show(userId, new Loaded(cached.profile, cached.listings, viewer != null && userId.equals(viewer.userId()), viewer == null, null));
         }
         Ui.app(this).authState().observe(getViewLifecycleOwner(), state -> load(userId));
     }
@@ -81,11 +82,19 @@ public class PublicProfileFragment extends Fragment {
                 listings.cancel(true);
             }
             boolean self = viewer != null && userId.equals(viewer.userId());
+            MemberStats stats = null;
+            if (profile != null) {
+                try {
+                    stats = app.walkListings().memberStats(viewer, userId).orElse(null);
+                } catch (RuntimeException ignored) {
+                    stats = null;
+                }
+            }
             if (viewer != null) {
                 app.auth().takePending(ProtectedAction.CONTACT_OWNER, "userId", userId.toString());
             }
             app.cache().remember(userId, profile, found);
-            return new Loaded(profile, found, self, viewer == null);
+            return new Loaded(profile, found, self, viewer == null, stats);
         }, loaded -> show(userId, loaded), code -> {
             binding.skeleton.setVisibility(View.GONE);
             if (binding.content.getVisibility() != View.VISIBLE) {
@@ -106,7 +115,8 @@ public class PublicProfileFragment extends Fragment {
         binding.toolbar.setTitle(loaded.profile.fullName());
         PublisherCards.bind(this, binding.publisher, loaded.profile, loaded.self,
                 getString(R.string.contact_walk_message), false,
-                loaded.guest ? PendingAction.of(ProtectedAction.CONTACT_OWNER, "userId", userId.toString()) : null);
+                loaded.guest ? PendingAction.of(ProtectedAction.CONTACT_OWNER, "userId", userId.toString()) : null,
+                loaded.stats);
         adapter.replace(loaded.listings);
         binding.listingsEmpty.setVisibility(loaded.listings.isEmpty() ? View.VISIBLE : View.GONE);
     }
@@ -116,12 +126,14 @@ public class PublicProfileFragment extends Fragment {
         final List<Pet> listings;
         final boolean self;
         final boolean guest;
+        final MemberStats stats;
 
-        Loaded(PublicProfile profile, List<Pet> listings, boolean self, boolean guest) {
+        Loaded(PublicProfile profile, List<Pet> listings, boolean self, boolean guest, MemberStats stats) {
             this.profile = profile;
             this.listings = listings;
             this.self = self;
             this.guest = guest;
+            this.stats = stats;
         }
     }
 }

@@ -1,5 +1,8 @@
 package az.miyav.desktop.admin;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -218,6 +221,17 @@ public final class Components {
             return context.text("console.ago_hours", age.toHours());
         }
         return context.text("console.ago_days", age.toDays());
+    }
+
+    /** A short lift on hover. JavaFX has no CSS transition, so the motion lives here. */
+    public static void hoverLift(javafx.scene.Node node) {
+        node.setOnMouseEntered(event -> lift(node, -3));
+        node.setOnMouseExited(event -> lift(node, 0));
+    }
+
+    private static void lift(javafx.scene.Node node, double y) {
+        Timeline timeline = new Timeline(new KeyFrame(javafx.util.Duration.millis(140), new KeyValue(node.translateYProperty(), y)));
+        timeline.play();
     }
 
     public static String speciesGlyph(String species) {

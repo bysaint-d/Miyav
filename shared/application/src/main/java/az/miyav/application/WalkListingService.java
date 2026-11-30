@@ -11,6 +11,7 @@ import az.miyav.domain.walk.WalkCoverRequest;
 import az.miyav.domain.walk.WalkListing;
 import az.miyav.domain.walk.WalkListingDetails;
 import az.miyav.domain.walk.WalkListingStatus;
+import az.miyav.domain.walk.MemberStats;
 import az.miyav.domain.walk.WalkOffer;
 import az.miyav.domain.walk.WalkerRating;
 
@@ -18,6 +19,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +50,25 @@ public final class WalkListingService {
             throw new ValidationException("validation.pet");
         }
         return listings.findOpen(species, city == null || city.isBlank() ? null : city, limit, offset, viewer);
+    }
+
+    /** Newest open walking listings, regardless of start time. */
+    public List<WalkListing> recent(AuthSession viewer, int limit) {
+        if (limit < 1 || limit > 50) {
+            throw new ValidationException("validation.pet");
+        }
+        return listings.findRecent(limit, viewer);
+    }
+
+    /** Walking listings whose pet name, city or notes contain {@code search}. */
+    public List<WalkListing> matching(AuthSession viewer, PetSpecies species, String city, String search, int limit, int offset) {
+        if (limit < 1 || limit > 50 || offset < 0) {
+            throw new ValidationException("validation.pet");
+        }
+        if (search == null || search.isBlank()) {
+            return board(viewer, species, city, limit, offset);
+        }
+        return listings.findFiltered(species, city == null || city.isBlank() ? null : city, search.trim(), limit, offset, viewer);
     }
 
     public Optional<WalkListing> find(AuthSession viewer, UUID id) {
@@ -101,6 +122,35 @@ public final class WalkListingService {
         }
         details.requireBookable(time.now());
         return listings.update(session, listing.id(), details);
+    }
+
+    /** Permanently removes a cancelled or completed listing owned by the caller. */
+    public void deleteArchived(AuthSession session, WalkListing listing) {
+        requireOwner(session, listing);
+        if (listing.status() != WalkListingStatus.CANCELLED || listing.walkerId().isPresent()) {
+            throw new ValidationException("listing.delete_closed");
+        }
+        listings.deleteOwned(session, listing.id());
+    }
+
+    public void cancelWithReason(AuthSession session, WalkListing listing, String reason) {
+        requireSession(session);
+        if (!listing.ownedBy(session.userId()) && !listing.walkedBy(session.userId())) {
+            throw new AccessDeniedException("access.owner");
+        }
+        String text = reason == null ? "" : reason.trim();
+        if (listing.status() == WalkListingStatus.ASSIGNED && text.length() < 3) {
+            throw new ValidationException("validation.walk_notes");
+        }
+        listings.cancelWithReason(session, listing.id(), text);
+    }
+
+    public void reopen(AuthSession session, WalkListing listing) {
+        requireOwner(session, listing);
+        if (listing.status() != WalkListingStatus.CANCELLED) {
+            throw new ValidationException("listing.delete_closed");
+        }
+        listings.reopen(session, listing.id());
     }
 
     public void cancel(AuthSession session, WalkListing listing) {
@@ -222,6 +272,31 @@ public final class WalkListingService {
             result.put(rating.walkerId(), rating);
         }
         return result;
+    }
+
+    /**
+     * Public rating and completed walks for these members. Figures that must stay hidden are omitted.
+     * Guests may pass a null viewer. This is the only aggregation; callers must not recompute it.
+     */
+    public Map<UUID, MemberStats> memberStats(AuthSession viewer, Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, MemberStats> result = new LinkedHashMap<>();
+        for (MemberStats stats : listings.memberStats(viewer, userIds)) {
+            if (stats.showRating() || stats.showCompleted()) {
+                result.put(stats.userId(), stats);
+            }
+        }
+        return result;
+    }
+
+    /** One member's public rating and completed walks. Absent when both figures are empty. */
+    public Optional<MemberStats> memberStats(AuthSession viewer, UUID userId) {
+        if (userId == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(memberStats(viewer, List.of(userId)).get(userId));
     }
 
     /** Owner pays the agreed walk plus the flat cover, by M10 or card. The server stores the amount. */

@@ -39,12 +39,30 @@ public class SplashFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         MiyavApplication app = Ui.app(this);
         app.io().execute(() -> app.auth().restore());
-        if (!ValueAnimator.areAnimatorsEnabled()) {
-            view.post(open);
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            animateIntro();
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        View view = getView();
+        if (view == null) {
             return;
         }
-        animateIntro();
-        view.postDelayed(open, INTRO_MS);
+        view.removeCallbacks(open);
+        long delay = ValueAnimator.areAnimatorsEnabled() ? INTRO_MS : 0;
+        view.postDelayed(open, delay);
+    }
+
+    @Override
+    public void onPause() {
+        View view = getView();
+        if (view != null) {
+            view.removeCallbacks(open);
+        }
+        super.onPause();
     }
 
     @Override
@@ -78,7 +96,7 @@ public class SplashFragment extends Fragment {
 
     /** Guest or signed in, the app always opens on Home; sign-in is offered only when an action needs it. */
     private void openHome() {
-        if (binding == null) {
+        if (!isResumed() || binding == null) {
             return;
         }
         NavController nav = Ui.nav(this);

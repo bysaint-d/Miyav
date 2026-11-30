@@ -1,43 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        MIYAV tokens, shared with the website (cream, forest, mint, paper, ink).
-        Resource names stay so layouts keep one source of colour. brand_coral is Deep Forest,
-        the primary action colour. Status colours are separate from the brand.
+        MIYAV orange identity. Resource names stay so layouts keep one source of colour.
+        brand_coral is the orange accent. Surfaces stay white; status colours stay separate.
     -->
-    <color name="brand_coral">#183D32</color>
-    <color name="brand_coral_dark">#10281F</color>
-    <color name="brand_sun">#E7C98A</color>
-    <color name="brand_mint">#2F6B4F</color>
-    <color name="brand_lavender">#7A9488</color>
-    <color name="brand_sky">#183D32</color>
+    <color name="brand_coral">#FF7A1A</color>
+    <color name="brand_coral_dark">#F36B16</color>
+    <color name="brand_sun">#FFD7B8</color>
+    <color name="brand_mint">#FF7A1A</color>
+    <color name="brand_lavender">#777777</color>
+    <color name="brand_sky">#FF7A1A</color>
     <color name="brand_whatsapp">#25D366</color>
     <color name="brand_telegram">#229ED9</color>
-    <color name="gallery_scrim">#66183D32</color>
-    <color name="card_stroke">#E6E1D6</color>
-    <color name="brand_peach">#E7C98A</color>
-    <color name="brand_sage">#DDEBE1</color>
+    <color name="gallery_scrim">#66000000</color>
+    <color name="card_stroke">#EEEEEE</color>
+    <color name="brand_peach">#FFF1E6</color>
+    <color name="brand_sage">#FFF1E6</color>
 
-    <color name="pastel_peach">#E7F0EA</color>
-    <color name="pastel_butter">#F3EFE6</color>
-    <color name="pastel_mint">#DDEBE1</color>
-    <color name="pastel_lavender">#E6EEE9</color>
-    <color name="pastel_sky">#E8F0EC</color>
-    <color name="pastel_success">#D5E8DC</color>
+    <color name="pastel_peach">#FFF1E6</color>
+    <color name="pastel_butter">#F7F7F7</color>
+    <color name="pastel_mint">#FFF1E6</color>
+    <color name="pastel_lavender">#FFFFFF</color>
+    <color name="pastel_sky">#FFF1E6</color>
+    <color name="pastel_success">#FFF1E6</color>
 
-    <color name="bg_app">#F7F5EF</color>
+    <color name="bg_app">#FFFFFF</color>
     <color name="surface">#FFFFFF</color>
-    <color name="surface_muted">#EFECE4</color>
-    <color name="outline">#DDD7CC</color>
-    <color name="text_primary">#242923</color>
-    <color name="text_secondary">#4F5852</color>
-    <color name="text_on_brand">#F7F5EF</color>
+    <color name="surface_muted">#F7F7F7</color>
+    <color name="outline">#EEEEEE</color>
+    <color name="text_primary">#252525</color>
+    <color name="text_secondary">#777777</color>
+    <color name="text_on_brand">#FFFFFF</color>
     <color name="error">#8E3B32</color>
-    <color name="success">#1F6B45</color>
+    <color name="success">#F36B16</color>
     <color name="warning">#8A5A1A</color>
     <color name="warning_container">#F4E7D4</color>
 
-    <color name="skeleton_base">#E8E4DA</color>
-    <color name="skeleton_highlight">#F7F5EF</color>
-    <color name="scrim">#66183D32</color>
+    <color name="skeleton_base">#F2F2F2</color>
+    <color name="skeleton_highlight">#FFFFFF</color>
+    <color name="scrim">#66000000</color>
 </resources>

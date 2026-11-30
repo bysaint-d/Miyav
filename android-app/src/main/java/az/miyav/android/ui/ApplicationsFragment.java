@@ -41,7 +41,8 @@ public class ApplicationsFragment extends Fragment implements ApplicationAdapter
         binding.tabGroup.setVisibility(View.VISIBLE);
         binding.tabFirst.setText(R.string.adoption_tab_mine);
         binding.tabSecond.setText(R.string.adoption_tab_incoming);
-        binding.tabGroup.check(R.id.tabFirst);
+        boolean incoming = getArguments() != null && getArguments().getBoolean("incoming");
+        binding.tabGroup.check(incoming ? R.id.tabSecond : R.id.tabFirst);
         binding.tabGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
                 render();

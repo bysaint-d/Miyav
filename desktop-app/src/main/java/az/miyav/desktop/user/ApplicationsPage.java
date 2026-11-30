@@ -8,6 +8,7 @@ import az.miyav.domain.pet.Pet;
 import az.miyav.domain.user.PublicProfile;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ScrollPane;
@@ -130,10 +131,15 @@ public final class ApplicationsPage extends UserPage {
     private Node card(AdoptionApplication application, boolean incoming) {
         Pet pet = snapshot.pets.get(application.petId());
         String petName = pet == null ? "—" : pet.name();
-        String title = incoming
-                ? text("user.applications.from", nameOf(application.applicantId())) + " · " + petName
-                : petName;
-        HBox header = Components.row(8, Components.label(title, "cell-title"), Components.spacer(),
+        Node titleNode;
+        if (incoming) {
+            Label who = Components.label(text("user.applications.from", nameOf(application.applicantId())), "cell-title");
+            PersonLinks.bind(who, context, application.applicantId());
+            titleNode = Components.row(6, who, Components.label("·  " + petName, "muted"));
+        } else {
+            titleNode = Components.label(petName, "cell-title");
+        }
+        HBox header = Components.row(8, titleNode, Components.spacer(),
                 status(application.status()),
                 Components.label(Components.date(application.createdAt(), context.locale()), "caption"));
         VBox card = Components.card(header, Components.wrapped(application.message(), "muted"));

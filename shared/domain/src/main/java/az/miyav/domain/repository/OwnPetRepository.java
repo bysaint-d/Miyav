@@ -20,6 +20,9 @@ public interface OwnPetRepository {
     /** Uploads a JPEG to the private {@code pets} bucket and makes it the pet's photo. */
     PetProfile setPhoto(AuthSession session, UUID petId, byte[] jpeg);
 
+    /** Stores another JPEG in the same pets bucket without replacing the pet's profile photo. */
+    String keepPhoto(AuthSession session, UUID petId, byte[] jpeg);
+
     /** The owner's photos, or a photo of a pet that is on a walk the caller can see. */
     byte[] photo(AuthSession session, String path);
 }

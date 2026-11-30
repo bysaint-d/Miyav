@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,6 +45,7 @@ import java.util.UUID;
  * offers directions, and a call or WhatsApp when the number is known. Works without an account.
  */
 public class PlacesFragment extends Fragment {
+    private static final String TAG = "Places";
     private static final String STATE_SHOPS = "places_shops";
     private static final String STATE_KIND = "places_kind";
     private static final String STATE_MAP = "places_map";
@@ -63,6 +65,9 @@ public class PlacesFragment extends Fragment {
     private Marker me;
     private UUID selected;
     private List<PlacesService.Nearby> shown = List.of();
+    private List<PlacesService.Nearby> loaded = List.of();
+    private String query = "";
+    private String cityName;
     private final ActivityResultLauncher<String[]> permission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::onPermission);
 
@@ -77,7 +82,15 @@ public class PlacesFragment extends Fragment {
                     : Place.Kind.fromDatabase(savedKind);
             mapMode = savedInstanceState.getBoolean(STATE_MAP);
             filter = PlacesService.Filter.values()[savedInstanceState.getInt(STATE_FILTER, 0)];
+        } else if (getArguments() != null && getArguments().getString(STATE_KIND) != null) {
+            kind = Place.Kind.fromDatabase(getArguments().getString(STATE_KIND));
         }
+        boolean lockedKind = getArguments() != null && getArguments().getString(STATE_KIND) != null;
+        if (lockedKind) {
+            binding.kindScroll.setVisibility(View.GONE);
+            binding.titleView.setText(PlaceLabels.title(kind));
+        }
+        syncCity();
         binding.kindChips.check(chipId(kind));
         binding.kindChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
@@ -88,6 +101,7 @@ public class PlacesFragment extends Fragment {
                 kind = next;
                 selected = null;
                 cameraPlaced = false;
+                syncCity();
                 load();
             }
         });
@@ -121,9 +135,42 @@ public class PlacesFragment extends Fragment {
         });
         renderLocation();
         applyMode();
+        if (getParentFragment() instanceof ServicesFragment services) {
+            binding.backButton.setVisibility(View.VISIBLE);
+            binding.backButton.setOnClickListener(view -> services.closeListing());
+        }
+        binding.serviceSearch.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+                query = text == null ? "" : text.toString().trim();
+                publish();
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable text) {
+            }
+        });
+        Choice<String> cities = new Choice<>(binding.serviceCity, Labels.citiesWithAll(),
+                value -> value == null ? getString(R.string.filter_all) : value, null);
+        cities.onChange(() -> {
+            cityName = binding.cityLayout.getVisibility() == View.VISIBLE ? cities.value() : null;
+            publish();
+        });
         load();
         locate(false);
         return binding.getRoot();
+    }
+
+    static PlacesFragment forKind(Place.Kind kind) {
+        PlacesFragment fragment = new PlacesFragment();
+        Bundle args = new Bundle();
+        args.putString(STATE_KIND, kind.databaseValue());
+        fragment.setArguments(args);
+        return fragment;
     }
 
     @Override
@@ -216,23 +263,75 @@ public class PlacesFragment extends Fragment {
             if (wanted != kind || wantedFilter != filter) {
                 return;
             }
-            shown = nearby;
-            adapter.replace(nearby);
+            loaded = nearby;
             binding.placeList.scrollToPosition(0);
-            binding.summaryView.setText(getString(R.string.places_count, nearby.size()));
-            int empty = filter == PlacesService.Filter.ALL ? R.string.places_empty : R.string.places_empty_filtered;
-            if (nearby.isEmpty()) {
-                States.message(binding.state, empty, null);
-            } else {
-                States.hide(binding.state);
-            }
-            binding.mapEmpty.setText(empty);
-            binding.mapEmpty.setVisibility(nearby.isEmpty() ? View.VISIBLE : View.GONE);
-            renderMap();
+            publish();
         }, code -> {
+            Log.w(TAG, code);
             binding.refresh.setRefreshing(false);
-            States.message(binding.state, Codes.text(code), this::load);
+            States.message(binding.state, R.string.error_generic, this::load);
         });
+    }
+
+    /** Baytar, zoomağaza, grooming və təlimçi səhifələrində şəhər filtri yoxdur. */
+    private void syncCity() {
+        boolean hide = kind == Place.Kind.VET || kind == Place.Kind.PET_SHOP
+                || kind == Place.Kind.GROOMING || kind == Place.Kind.TRAINING;
+        binding.cityLayout.setVisibility(hide ? View.GONE : View.VISIBLE);
+        if (hide) {
+            cityName = null;
+        }
+    }
+
+    /** Search and city narrow the loaded category. A city matches the address text, not a guessed pin. */
+    private void publish() {
+        if (binding == null) {
+            return;
+        }
+        String needle = query.toLowerCase(java.util.Locale.ROOT);
+        String city = cityName == null ? "" : cityName.toLowerCase(java.util.Locale.ROOT);
+        List<PlacesService.Nearby> next = new ArrayList<>();
+        for (PlacesService.Nearby nearby : loaded) {
+            Place place = nearby.place();
+            String address = place.address().orElse("").toLowerCase(java.util.Locale.ROOT);
+            if (!city.isEmpty() && !address.contains(city)) {
+                continue;
+            }
+            if (!needle.isEmpty()) {
+                String haystack = (place.name() + " " + address + " " + place.description().orElse(""))
+                        .toLowerCase(java.util.Locale.ROOT);
+                if (!haystack.contains(needle)) {
+                    continue;
+                }
+            }
+            next.add(nearby);
+        }
+        shown = next;
+        adapter.replace(next);
+        binding.summaryView.setText(getString(R.string.places_count, next.size()));
+        boolean unfiltered = needle.isEmpty() && city.isEmpty() && filter == PlacesService.Filter.ALL;
+        int empty = unfiltered ? R.string.empty_neutral : R.string.places_empty_filtered;
+        if (next.isEmpty()) {
+            States.message(binding.state, empty, null);
+        } else {
+            States.hide(binding.state);
+        }
+        binding.mapEmpty.setText(empty);
+        binding.mapEmpty.setVisibility(next.isEmpty() ? View.VISIBLE : View.GONE);
+        renderMap();
+    }
+
+    private static void openDirections(Context context, Place place) {
+        if (ListingLocation.inArea(place.latitude(), place.longitude())) {
+            Contact.directions(context, place.latitude(), place.longitude());
+        }
+    }
+
+    private void openDetail(Place place) {
+        Bundle args = new Bundle();
+        args.putString("placeId", place.id().toString());
+        args.putString("kind", place.kind().databaseValue());
+        Ui.nav(this).navigate(R.id.action_global_place, args);
     }
 
     private void renderMap() {
@@ -248,13 +347,16 @@ public class PlacesFragment extends Fragment {
         drawOrder.sort((left, right) -> Boolean.compare(left.place().sponsored(), right.place().sponsored()));
         for (PlacesService.Nearby nearby : drawOrder) {
             Place place = nearby.place();
+            if (!ListingLocation.inArea(place.latitude(), place.longitude())) {
+                continue;
+            }
             Marker marker = new Marker(binding.map);
             marker.setPosition(new GeoPoint(place.latitude(), place.longitude()));
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
             marker.setIcon(icon(context, place, place.id().equals(selected)));
             marker.setInfoWindow(null);
             marker.setOnMarkerClickListener((clicked, map) -> {
-                select(place.id());
+                openDetail(place);
                 return true;
             });
             binding.map.getOverlays().add(marker);
@@ -289,16 +391,34 @@ public class PlacesFragment extends Fragment {
             }
             return;
         }
-        double north = latitude;
-        double south = latitude;
-        double east = longitude;
-        double west = longitude;
-        for (int i = 0; i < Math.min(CAMERA_PLACES, shown.size()); i++) {
-            Place place = shown.get(i).place();
+        Place first = null;
+        for (PlacesService.Nearby nearby : shown) {
+            if (ListingLocation.inArea(nearby.place().latitude(), nearby.place().longitude())) {
+                first = nearby.place();
+                break;
+            }
+        }
+        if (first == null) {
+            cameraPlaced = true;
+            return;
+        }
+        double north = located ? latitude : first.latitude();
+        double south = located ? latitude : first.latitude();
+        double east = located ? longitude : first.longitude();
+        double west = located ? longitude : first.longitude();
+        int framed = 0;
+        for (PlacesService.Nearby nearby : shown) {
+            Place place = nearby.place();
+            if (!ListingLocation.inArea(place.latitude(), place.longitude())) {
+                continue;
+            }
             north = Math.max(north, place.latitude());
             south = Math.min(south, place.latitude());
             east = Math.max(east, place.longitude());
             west = Math.min(west, place.longitude());
+            if (++framed >= CAMERA_PLACES) {
+                break;
+            }
         }
         double padLat = Math.max(0.004, (north - south) * 0.25);
         double padLng = Math.max(0.004, (east - west) * 0.25);
@@ -378,7 +498,10 @@ public class PlacesFragment extends Fragment {
                 }
             });
         } else if (ask) {
-            permission.launch(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION});
+            permission.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
         }
     }
 
@@ -390,6 +513,15 @@ public class PlacesFragment extends Fragment {
             locate(true);
         } else {
             Ui.snack(binding.getRoot(), R.string.location_denied);
+        }
+    }
+
+    /** A distance is shown only from a real device fix, and only when the place has coordinates. */
+    private void showDistance(android.widget.TextView view, double meters) {
+        boolean show = located && Double.isFinite(meters);
+        view.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            view.setText(Labels.distance(view.getContext(), meters));
         }
     }
 
@@ -436,16 +568,15 @@ public class PlacesFragment extends Fragment {
         } else {
             view.statusBadge.setVisibility(View.GONE);
         }
-        view.distanceView.setText(Labels.distance(context, nearby.meters()));
-        view.directionsButton.setOnClickListener(button -> Contact.directions(context, place.latitude(), place.longitude()));
+        showDistance(view.distanceView, nearby.meters());
+        boolean located = ListingLocation.inArea(place.latitude(), place.longitude());
+        view.directionsButton.setVisibility(located ? View.VISIBLE : View.GONE);
+        view.directionsButton.setOnClickListener(button -> openDirections(context, place));
         view.callButton.setVisibility(place.phone().isPresent() ? View.VISIBLE : View.GONE);
         place.phone().ifPresent(phone -> view.callButton.setOnClickListener(button -> Contact.dial(context, phone)));
         view.websiteButton.setVisibility(place.website().isPresent() ? View.VISIBLE : View.GONE);
         place.website().ifPresent(url -> view.websiteButton.setOnClickListener(button -> Contact.web(context, url)));
-        view.getRoot().setOnClickListener(card -> {
-            binding.viewGroup.check(R.id.viewMap);
-            select(place.id());
-        });
+        view.getRoot().setOnClickListener(card -> openDetail(place));
     }
 
     /** Shared by the list rows and the card over the map. */
@@ -465,28 +596,26 @@ public class PlacesFragment extends Fragment {
         } else {
             view.statusBadge.setVisibility(View.GONE);
         }
-        view.verifiedBadge.setVisibility(place.verified() ? View.VISIBLE : View.GONE);
+        boolean showVerified = place.verified()
+                && place.kind() != Place.Kind.GROOMING
+                && place.kind() != Place.Kind.TRAINING;
+        view.verifiedBadge.setVisibility(showVerified ? View.VISIBLE : View.GONE);
         List<String> details = new ArrayList<>();
         place.address().ifPresent(details::add);
         if (!place.open24h()) {
             place.openingHours().ifPresent(hours -> details.add(context.getString(R.string.places_hours, Labels.hours(context, hours))));
         }
         view.detailView.setText(details.isEmpty() ? context.getString(R.string.places_no_details) : String.join("\n", details));
-        view.distanceView.setText(Labels.distance(context, nearby.meters()));
-        view.directionsButton.setOnClickListener(button -> Contact.directions(context, place.latitude(), place.longitude()));
+        showDistance(view.distanceView, nearby.meters());
+        boolean located = ListingLocation.inArea(place.latitude(), place.longitude());
+        view.directionsButton.setVisibility(located ? View.VISIBLE : View.GONE);
+        view.directionsButton.setOnClickListener(button -> openDirections(context, place));
         view.callButton.setVisibility(place.phone().isPresent() ? View.VISIBLE : View.GONE);
         place.phone().ifPresent(phone -> view.callButton.setOnClickListener(button -> Contact.dial(context, phone)));
         view.whatsappButton.setVisibility(place.whatsapp().isPresent() ? View.VISIBLE : View.GONE);
         place.whatsapp().ifPresent(digits -> view.whatsappButton.setOnClickListener(button ->
                 Contact.whatsApp(context, digits, context.getString(R.string.places_whatsapp_message))));
-        view.getRoot().setOnClickListener(card -> {
-            if (mapMode) {
-                Contact.directions(context, place.latitude(), place.longitude());
-            } else {
-                binding.viewGroup.check(R.id.viewMap);
-                select(place.id());
-            }
-        });
+        view.getRoot().setOnClickListener(card -> openDetail(place));
     }
 
     private static void badge(ItemPlaceBinding view, int text, int fill, int ink) {

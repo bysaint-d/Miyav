@@ -22,7 +22,7 @@
 
     <!-- Components -->
     <dimen name="button_height">52dp</dimen>
-    <dimen name="walk_fab_size">66dp</dimen>
+    <dimen name="walk_fab_size">60dp</dimen>
     <dimen name="avatar_sm">44dp</dimen>
     <dimen name="avatar_md">64dp</dimen>
     <dimen name="avatar_lg">88dp</dimen>

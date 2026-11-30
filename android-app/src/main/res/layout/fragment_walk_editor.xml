@@ -45,11 +45,20 @@
                         android:textAppearance="@style/TextAppearance.Miyav.Section" />
 
                     <TextView
+                        android:id="@+id/petHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:text="@string/wl_pick_pet"
                         android:textAppearance="@style/TextAppearance.Miyav.Caption" />
+
+                    <TextView
+                        android:id="@+id/petSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:textAppearance="@style/TextAppearance.Miyav.Body"
+                        android:visibility="gone" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/petPicker"
@@ -88,6 +97,29 @@
                             android:layout_height="wrap_content"
                             android:inputType="none" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:text="@string/wl_photos"
+                        android:textAppearance="@style/TextAppearance.Miyav.Section" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/photoRail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:clipToPadding="false"
+                        android:nestedScrollingEnabled="false" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/addPhotosButton"
+                        style="@style/Widget.Miyav.Button.Text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/wl_photos_add"
+                        app:icon="@drawable/ic_add" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

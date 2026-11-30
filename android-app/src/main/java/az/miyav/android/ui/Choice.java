@@ -1,5 +1,8 @@
 package az.miyav.android.ui;
 
+import android.widget.ArrayAdapter;
+import android.widget.Filter;
+
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.util.ArrayList;
@@ -35,7 +38,26 @@ final class Choice<T> {
         for (T value : values) {
             labels.add(label.apply(value));
         }
-        view.setSimpleItems(labels.toArray(new String[0]));
+        // Default autocomplete hides other cities once one label is showing.
+        view.setAdapter(new ArrayAdapter<>(view.getContext(), android.R.layout.simple_list_item_1, labels) {
+            @Override
+            public Filter getFilter() {
+                return new Filter() {
+                    @Override
+                    protected FilterResults performFiltering(CharSequence constraint) {
+                        FilterResults results = new FilterResults();
+                        results.values = labels;
+                        results.count = labels.size();
+                        return results;
+                    }
+
+                    @Override
+                    protected void publishResults(CharSequence constraint, FilterResults results) {
+                        notifyDataSetChanged();
+                    }
+                };
+            }
+        });
         select(initial);
     }
 

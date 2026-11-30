@@ -19,6 +19,7 @@ import az.miyav.android.databinding.FragmentHomeBinding;
 import az.miyav.domain.auth.AuthState;
 import az.miyav.domain.auth.PendingAction;
 import az.miyav.domain.auth.ProtectedAction;
+import az.miyav.domain.place.Place;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +34,7 @@ public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
     private Boolean renderedSignedIn;
     private int selectedTab = R.id.tab_listings;
+    private Place.Kind pendingService;
     private final androidx.activity.result.ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
             new androidx.activity.result.contract.ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
@@ -199,6 +201,22 @@ public class HomeFragment extends Fragment {
         }
     }
 
+    /** Opens Xidmətlər on one category. The directory reads this once it is resumed. */
+    void openService(Place.Kind kind) {
+        pendingService = kind;
+        openTab(R.id.tab_vets);
+        Fragment current = tab(R.id.tab_vets);
+        if (current instanceof ServicesFragment services && services.open(kind)) {
+            pendingService = null;
+        }
+    }
+
+    Place.Kind takePendingService() {
+        Place.Kind kind = pendingService;
+        pendingService = null;
+        return kind;
+    }
+
     private boolean motion() {
         return android.animation.ValueAnimator.areAnimatorsEnabled();
     }
@@ -219,10 +237,10 @@ public class HomeFragment extends Fragment {
             return false;
         }
         if (itemId == R.id.tab_listings) {
-            return current instanceof DiscoverFragment;
+            return current instanceof HomeBoardFragment;
         }
         if (itemId == R.id.tab_vets) {
-            return current instanceof PlacesFragment;
+            return current instanceof ServicesFragment;
         }
         return signedIn != (current instanceof GuestTab);
     }
@@ -263,15 +281,15 @@ public class HomeFragment extends Fragment {
 
     private static Fragment create(int itemId, boolean signedIn) {
         if (itemId == R.id.tab_vets) {
-            return new PlacesFragment();
+            return new ServicesFragment();
         } else if (itemId == R.id.tab_walk) {
             return signedIn ? new WalkFragment() : GuestGateFragment.of(ProtectedAction.WALK);
         } else if (itemId == R.id.tab_my_jobs) {
-            return signedIn ? new InboxFragment() : GuestGateFragment.of(ProtectedAction.SEND_MESSAGE);
+            return signedIn ? new ActivitiesFragment() : GuestGateFragment.of(ProtectedAction.MANAGE_LISTINGS);
         } else if (itemId == R.id.tab_profile) {
             return signedIn ? new ProfileFragment() : new GuestProfileFragment();
         }
-        return new DiscoverFragment();
+        return new HomeBoardFragment();
     }
 
     private Fragment tab(int itemId) {
@@ -291,7 +309,9 @@ public class HomeFragment extends Fragment {
         FragmentTransaction transaction = tabs.beginTransaction();
         boolean changed = false;
         for (Fragment fragment : tabs.getFragments()) {
-            if (isTab(fragment) && fragment.isHidden() && !(fragment instanceof DiscoverFragment)
+            if (isTab(fragment) && fragment.isHidden()
+                    && !(fragment instanceof HomeBoardFragment)
+                    && !(fragment instanceof ServicesFragment)
                     && signedIn == (fragment instanceof GuestTab)) {
                 transaction.remove(fragment);
                 changed = true;

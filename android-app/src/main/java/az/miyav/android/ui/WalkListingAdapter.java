@@ -24,12 +24,27 @@ final class WalkListingAdapter extends RecyclerView.Adapter<WalkListingAdapter.H
     private final List<WalkListing> listings = new ArrayList<>();
     private final MiyavApplication app;
     private final Consumer<WalkListing> onClick;
+    private Consumer<WalkListing> onDelete;
+    private Consumer<WalkListing> onRestore;
+    private Consumer<WalkListing> onCancel;
     private boolean showStatus;
     private MyWalks walks;
 
     WalkListingAdapter(MiyavApplication app, Consumer<WalkListing> onClick) {
         this.app = app;
         this.onClick = onClick;
+    }
+
+    void onDelete(Consumer<WalkListing> onDelete) {
+        this.onDelete = onDelete;
+    }
+
+    void onRestore(Consumer<WalkListing> onRestore) {
+        this.onRestore = onRestore;
+    }
+
+    void onCancel(Consumer<WalkListing> onCancel) {
+        this.onCancel = onCancel;
     }
 
     void showStatus(boolean showStatus) {
@@ -95,6 +110,23 @@ final class WalkListingAdapter extends RecyclerView.Adapter<WalkListingAdapter.H
             holder.binding.statusView.setText(Labels.status(context, listing.status()));
             holder.binding.statusView.setBackgroundTintList(null);
             holder.binding.statusView.setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.text_primary));
+        }
+        boolean neverAccepted = listing.walkerId().isEmpty();
+        boolean canDelete = onDelete != null && listing.status() == az.miyav.domain.walk.WalkListingStatus.CANCELLED && neverAccepted;
+        holder.binding.deleteButton.setVisibility(canDelete ? View.VISIBLE : View.GONE);
+        holder.binding.deleteButton.setOnClickListener(canDelete ? view -> onDelete.accept(listing) : null);
+        boolean canRestore = onRestore != null && listing.status() == az.miyav.domain.walk.WalkListingStatus.CANCELLED && neverAccepted;
+        holder.binding.restoreButton.setVisibility(canRestore ? View.VISIBLE : View.GONE);
+        holder.binding.restoreButton.setOnClickListener(canRestore ? view -> onRestore.accept(listing) : null);
+        boolean assigned = listing.status() == az.miyav.domain.walk.WalkListingStatus.ASSIGNED;
+        boolean open = listing.status() == az.miyav.domain.walk.WalkListingStatus.OPEN && neverAccepted;
+        boolean canCancel = onCancel != null && (assigned || open);
+        holder.binding.cancelButton.setVisibility(canCancel ? View.VISIBLE : View.GONE);
+        holder.binding.cancelButton.setText(assigned ? R.string.walk_cancel : R.string.activities_archive);
+        holder.binding.cancelButton.setOnClickListener(canCancel ? view -> onCancel.accept(listing) : null);
+        if (listing.status() == az.miyav.domain.walk.WalkListingStatus.CANCELLED && !listing.cancelReason().isBlank()) {
+            holder.binding.statusView.setVisibility(View.VISIBLE);
+            holder.binding.statusView.setText(holder.binding.statusView.getText() + "\n" + listing.cancelReason());
         }
         holder.itemView.setOnClickListener(view -> onClick.accept(listing));
     }

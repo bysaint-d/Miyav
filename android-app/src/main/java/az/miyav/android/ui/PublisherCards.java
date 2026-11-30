@@ -11,6 +11,7 @@ import az.miyav.android.R;
 import az.miyav.android.databinding.ViewPublisherCardBinding;
 import az.miyav.domain.auth.PendingAction;
 import az.miyav.domain.user.PublicProfile;
+import az.miyav.domain.walk.MemberStats;
 
 import java.util.Optional;
 
@@ -25,6 +26,11 @@ final class PublisherCards {
      */
     static void bind(Fragment fragment, ViewPublisherCardBinding card, PublicProfile profile, boolean self,
                      String whatsAppMessage, boolean linkToProfile, PendingAction guestContact) {
+        bind(fragment, card, profile, self, whatsAppMessage, linkToProfile, guestContact, null);
+    }
+
+    static void bind(Fragment fragment, ViewPublisherCardBinding card, PublicProfile profile, boolean self,
+                     String whatsAppMessage, boolean linkToProfile, PendingAction guestContact, MemberStats stats) {
         Context context = fragment.requireContext();
         card.getRoot().setVisibility(View.VISIBLE);
         card.nameView.setText(profile.fullName());
@@ -39,6 +45,7 @@ final class PublisherCards {
             meta = meta.isEmpty() ? profile.city() : meta + "  ·  " + profile.city();
         }
         card.metaView.setText(member.isEmpty() ? meta : (meta.isEmpty() ? member : meta + "\n" + member));
+        ProfileStats.bind(context, card.statsRow, card.ratingView, card.jobsView, stats);
         card.bioView.setVisibility(profile.bio().isEmpty() ? View.GONE : View.VISIBLE);
         card.bioView.setText(profile.bio());
         Ui.app(fragment).photos().avatar(card.avatarView, profile.avatarPath());

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- MIYAV design system: warm cream surfaces, deep forest actions, soft mint highlights. -->
-    <style name="Theme.MIYAV" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- MIYAV design system: white surfaces, orange actions, light orange highlights. -->
+    <style name="Theme.MIYAV" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/brand_coral</item>
         <item name="colorOnPrimary">@color/text_on_brand</item>
         <item name="colorPrimaryContainer">@color/pastel_mint</item>
         <item name="colorOnPrimaryContainer">@color/brand_coral_dark</item>
-        <item name="colorSecondary">@color/brand_coral_dark</item>
+        <item name="colorSecondary">@color/brand_sun</item>
         <item name="colorOnSecondary">@color/text_on_brand</item>
         <item name="colorSecondaryContainer">@color/pastel_mint</item>
         <item name="colorOnSecondaryContainer">@color/brand_coral_dark</item>
@@ -30,6 +30,14 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+        <item name="android:isLightTheme">true</item>
+        <item name="colorControlActivated">@color/brand_coral</item>
+        <item name="colorControlHighlight">@color/pastel_peach</item>
+        <item name="colorControlNormal">@color/text_secondary</item>
+        <item name="checkboxStyle">@style/Widget.Miyav.CheckBox</item>
+        <item name="switchStyle">@style/Widget.Miyav.Switch</item>
+        <item name="materialSwitchStyle">@style/Widget.Miyav.Switch</item>
         <item name="textInputStyle">@style/Widget.Miyav.TextInput</item>
         <item name="materialButtonStyle">@style/Widget.Miyav.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.Miyav.Button.Outlined</item>
@@ -210,8 +218,9 @@
     <style name="Widget.Miyav.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/surface</item>
         <item name="cardCornerRadius">@dimen/radius_lg</item>
-        <item name="cardElevation">2dp</item>
-        <item name="strokeWidth">0dp</item>
+        <item name="cardElevation">1dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/outline</item>
     </style>
 
     <style name="Widget.Miyav.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
@@ -231,6 +240,16 @@
         <item name="trackColor">@color/pastel_mint</item>
     </style>
 
+    <style name="Widget.Miyav.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/switch_thumb</item>
+        <item name="trackTint">@color/switch_track</item>
+    </style>
+
+    <style name="Widget.Miyav.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
+        <item name="buttonTint">@color/checkbox_tint</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
     <style name="Widget.Miyav.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
         <item name="android:background">@drawable/bg_nav_bar</item>
         <item name="itemIconTint">@color/nav_item</item>
@@ -241,7 +260,7 @@
     </style>
 
     <style name="Widget.Miyav.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/pastel_mint</item>
+        <item name="android:color">@color/pastel_peach</item>
         <item name="android:width">64dp</item>
         <item name="android:height">32dp</item>
         <item name="marginHorizontal">8dp</item>

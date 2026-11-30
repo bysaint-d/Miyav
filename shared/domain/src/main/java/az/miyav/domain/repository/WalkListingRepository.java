@@ -21,6 +21,16 @@ public interface WalkListingRepository {
     /** Open, upcoming listings, soonest first; {@code species} and {@code city} may be null. */
     List<WalkListing> findOpen(PetSpecies species, String city, int limit, int offset, AuthSession viewer);
 
+    /** Open listings newest first, for the home feed. */
+    default List<WalkListing> findRecent(int limit, AuthSession viewer) {
+        return findOpen(null, null, limit, 0, viewer);
+    }
+
+    /** Same board as {@link #findOpen}, narrowed by pet name, city or notes. */
+    default List<WalkListing> findFiltered(PetSpecies species, String city, String search, int limit, int offset, AuthSession viewer) {
+        return findOpen(species, city, limit, offset, viewer);
+    }
+
     Optional<WalkListing> findById(UUID id, AuthSession viewer);
 
     /** Listings I posted, walks assigned to me and listings I offered on. */
@@ -36,6 +46,20 @@ public interface WalkListingRepository {
     WalkListing update(AuthSession session, UUID listingId, WalkListingDetails details);
 
     void cancel(AuthSession session, UUID listingId);
+
+    default void cancelWithReason(AuthSession session, UUID listingId, String reason) {
+        throw new UnsupportedOperationException("cancelWithReason");
+    }
+
+    /** Puts a cancelled listing back to open. Completed walks stay closed. */
+    default void reopen(AuthSession session, UUID listingId) {
+        throw new UnsupportedOperationException("reopen");
+    }
+
+    /** Deletes one cancelled or completed listing owned by the caller. Zero rows is a failure. */
+    default void deleteOwned(AuthSession session, UUID listingId) {
+        throw new UnsupportedOperationException("deleteOwned");
+    }
 
     void complete(AuthSession session, UUID listingId);
 
@@ -64,6 +88,14 @@ public interface WalkListingRepository {
 
     /** Average ratings of these walkers; walkers nobody rated yet are missing from the result. */
     List<WalkerRating> walkerRatings(AuthSession session, java.util.Collection<UUID> walkerIds);
+
+    /**
+     * Rating and completed-walk counts. Guests pass a null session.
+     * Users with neither figure are absent.
+     */
+    default java.util.List<az.miyav.domain.walk.MemberStats> memberStats(AuthSession session, java.util.Collection<UUID> userIds) {
+        return java.util.List.of();
+    }
 
     /** Owner records that they paid MIYAV the agreed walk total. {@code method} is {@code m10} or {@code card}. */
     void requestCover(AuthSession session, UUID listingId, String method);

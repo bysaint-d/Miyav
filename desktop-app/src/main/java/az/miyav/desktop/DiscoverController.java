@@ -3,6 +3,7 @@ package az.miyav.desktop;
 import az.miyav.common.error.AccessDeniedException;
 import az.miyav.common.error.AppException;
 import az.miyav.common.locale.LocaleCode;
+import az.miyav.common.error.ConfigurationException;
 import az.miyav.domain.auth.AuthSession;
 import az.miyav.domain.auth.PendingAction;
 import az.miyav.domain.auth.ProtectedAction;
@@ -23,6 +24,8 @@ import az.miyav.desktop.user.MyJobsPage;
 import az.miyav.desktop.user.MyListingsPage;
 import az.miyav.desktop.user.NotificationsPage;
 import az.miyav.desktop.user.ProfilePage;
+import az.miyav.desktop.user.PublicProfilePage;
+import az.miyav.desktop.user.ServicesPage;
 import az.miyav.desktop.user.UserContext;
 import az.miyav.desktop.user.UserPage;
 import az.miyav.desktop.user.WalletPage;
@@ -107,7 +110,7 @@ public final class DiscoverController {
     @FXML private ToggleButton adoptionMode;
     @FXML private ToggleButton walkMode;
     @FXML private BorderPane root;
-    @FXML private HBox nav;
+    @FXML private VBox nav;
     @FXML private HBox searchRow;
     @FXML private HBox filterRow;
     @FXML private SplitPane discoverPane;
@@ -226,7 +229,7 @@ public final class DiscoverController {
         walkBoard = new WalkBoard(graph, this::window, status::setText, this::gate, (room, other, name) -> {
             messagesPage.prepare(room, other, name);
             openPage("messages", room);
-        });
+        }, id -> openPage("member", id));
         BorderPane.setMargin(walkBoard.view(), new Insets(0, 24, 0, 24));
         buildNavigation();
         show(null);
@@ -239,15 +242,26 @@ public final class DiscoverController {
         UserContext context = new UserContext(graph, status::setText, this::openPage, this::sessionLost,
                 this::refreshBadges, this::window, url -> app.getHostServices().showDocument(url));
         messagesPage = new MessagesPage(context);
+        pages.put("member", new PublicProfilePage(context));
         for (UserPage page : List.of(new MyJobsPage(context), new MyListingsPage(context), new ApplicationsPage(context),
-                messagesPage, new NotificationsPage(context), new WalletPage(context), new ProfilePage(context))) {
+                new ServicesPage(context), messagesPage, new NotificationsPage(context), new WalletPage(context), new ProfilePage(context))) {
             pages.put(page.id(), page);
         }
         ToggleGroup group = new ToggleGroup();
         tabs.put(DISCOVER, tab(group, DISCOVER, "🏠", "user.nav.discover"));
         for (UserPage page : pages.values()) {
+            if ("member".equals(page.id())) {
+                continue;
+            }
             tabs.put(page.id(), tab(group, page.id(), page.icon(), page.titleKey()));
         }
+        publisher.setCursor(Cursor.HAND);
+        publisher.getStyleClass().add("person-link");
+        publisher.setOnMouseClicked(event -> {
+            if (selected != null) {
+                openPage("member", selected.ownerId());
+            }
+        });
         tabs.get(DISCOVER).setSelected(true);
         nav.getChildren().setAll(tabs.values());
     }
@@ -259,7 +273,8 @@ public final class DiscoverController {
 
     private ToggleButton tab(ToggleGroup group, String id, String icon, String titleKey) {
         ToggleButton button = new ToggleButton(icon + "  " + graph.text(titleKey));
-        button.getStyleClass().add("chip");
+        button.getStyleClass().add("nav-item");
+        button.setMaxWidth(Double.MAX_VALUE);
         button.setToggleGroup(group);
         button.setMnemonicParsing(false);
         button.setUserData(titleKey);
@@ -269,7 +284,7 @@ public final class DiscoverController {
 
     /** Switches the main area; member pages need an account. */
     private void openPage(String id, UUID focus) {
-        if (!DISCOVER.equals(id) && !graph.session().signedIn()) {
+        if (!DISCOVER.equals(id) && !"services".equals(id) && !"member".equals(id) && !graph.session().signedIn()) {
             if (!AuthDialog.show(window(), app, null)) {
                 selectTab(shown == null ? DISCOVER : shown.id());
                 return;
@@ -351,12 +366,18 @@ public final class DiscoverController {
         if (!graph.session().signedIn()) {
             return;
         }
-        notificationFeed = graph.live().watchNotifications(() -> graph.session().viewer(), () -> Platform.runLater(() -> {
-            refreshBadges();
-            if (shown != null && ("notifications".equals(shown.id()) || "applications".equals(shown.id()))) {
-                shown.refresh();
-            }
-        }));
+        try {
+            notificationFeed = graph.live().watchNotifications(() -> graph.session().viewer(), () -> Platform.runLater(() -> {
+                refreshBadges();
+                if (shown != null && ("notifications".equals(shown.id()) || "applications".equals(shown.id()))) {
+                    shown.refresh();
+                }
+            }));
+        } catch (ConfigurationException exception) {
+            // Missing local Supabase configuration should leave Discover available with its normal error state.
+            notificationFeed = LiveUpdates.NONE;
+            status.setText(graph.text(exception.code()));
+        }
     }
 
     private void stopLive() {

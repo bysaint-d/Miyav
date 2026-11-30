@@ -3,6 +3,7 @@ package az.miyav.desktop;
 import az.miyav.application.AdminInsightsService;
 import az.miyav.application.AdminMessagesService;
 import az.miyav.application.PayoutService;
+import az.miyav.application.SafetyService;
 import az.miyav.application.PremiumService;
 import az.miyav.application.WalletService;
 import az.miyav.application.AdminService;
@@ -69,6 +70,7 @@ public final class DesktopGraph {
     private PremiumService premium;
     private WalletService wallets;
     private PayoutService payouts;
+    private SafetyService safety;
     private MarketplaceRepository marketplace;
 
     private DesktopGraph(
@@ -146,6 +148,7 @@ public final class DesktopGraph {
         graph.adminMessages = backend.adminMessages() == null ? null : new AdminMessagesService(backend.adminMessages(), access);
         graph.premium = backend.premium() == null ? null : new PremiumService(backend.premium(), access);
         graph.wallets = backend.wallets() == null ? null : new WalletService(backend.wallets(), access);
+        graph.safety = backend.safety() == null ? null : new SafetyService(backend.safety());
         graph.payouts = backend.payouts() == null ? null : new PayoutService(backend.payouts());
         graph.marketplace = backend.marketplace();
         return graph;
@@ -154,6 +157,11 @@ public final class DesktopGraph {
     /** Walkers' balances and withdrawal requests; administrators pay them and record the bank reference. */
     public WalletService wallets() {
         return wallets;
+    }
+
+    /** Blocks and reports. The same list the Android app shows under Privacy. */
+    public SafetyService safety() {
+        return safety;
     }
 
     /** The signed-in walker's bank details and accepted walker agreement. */

@@ -79,7 +79,10 @@ public final class SupabasePlaceRepository implements PlaceRepository {
         List<Place> places = new ArrayList<>();
         for (Row row : rows == null ? List.<Row>of() : rows) {
             places.add(new Place(UUID.fromString(row.id), Place.Kind.fromDatabase(row.kind), row.name, row.address,
-                    row.phone, row.opening_hours, row.latitude, row.longitude, row.is_24h, row.whatsapp, row.verified,
+                    row.phone, row.opening_hours,
+                    row.latitude == null ? Double.NaN : row.latitude,
+                    row.longitude == null ? Double.NaN : row.longitude,
+                    row.is_24h, row.whatsapp, row.verified,
                     row.active == null || row.active, row.sponsored, row.website, row.description));
         }
         return places;
@@ -92,8 +95,8 @@ public final class SupabasePlaceRepository implements PlaceRepository {
         String address;
         String phone;
         String opening_hours;
-        double latitude;
-        double longitude;
+        Double latitude;
+        Double longitude;
         boolean is_24h;
         String whatsapp;
         boolean verified;

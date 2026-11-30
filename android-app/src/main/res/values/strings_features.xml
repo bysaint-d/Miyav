@@ -55,6 +55,7 @@
     <!-- Profile: walker stats and support -->
     <string name="profile_stat_earnings">Earnings</string>
     <string name="profile_stat_completed">Completed jobs</string>
+    <string name="profile_stat_completed_count">%1$d completed</string>
     <string name="profile_stat_rating">Rating</string>
     <string name="profile_stat_none">—</string>
     <string name="profile_stat_money">%1$s ₼</string>

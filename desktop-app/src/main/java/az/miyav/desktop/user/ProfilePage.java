@@ -4,12 +4,17 @@ import az.miyav.desktop.admin.Components;
 import az.miyav.domain.location.Districts;
 import az.miyav.domain.pet.Pet;
 import az.miyav.domain.user.User;
+import az.miyav.domain.user.PublicProfile;
+import az.miyav.domain.walk.MemberStats;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
@@ -19,17 +24,21 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /** The member's own profile: name, city, phone and who may see it, bio, photo and password. */
 public final class ProfilePage extends UserPage {
     private static final String SUPPORT_WHATSAPP = "994503477306";
-    private final Label earnings = Components.label("—", "stat-value");
-    private final Label completed = Components.label("—", "stat-value");
-    private final Label rating = Components.label("—", "stat-value");
+    private static final double AVATAR = 128;
+    private final Label completed = Components.label("", "stat-value");
+    private final Label rating = Components.label("", "stat-stars");
+    private VBox statsCard;
     private final StackPane avatar = new StackPane();
     private final Label email = Components.label("", "muted");
     private final TextField fullName = new TextField();
@@ -66,8 +75,8 @@ public final class ProfilePage extends UserPage {
 
     @Override
     protected Node build() {
-        avatar.setMinSize(96, 96);
-        avatar.setMaxSize(96, 96);
+        avatar.setMinSize(AVATAR, AVATAR);
+        avatar.setMaxSize(AVATAR, AVATAR);
         Button changePhoto = new Button(text("user.profile.avatar"));
         changePhoto.getStyleClass().add("ghost");
         changePhoto.setOnAction(event -> changeAvatar());
@@ -108,7 +117,7 @@ public final class ProfilePage extends UserPage {
         Button changePassword = new Button(text("user.profile.password"));
         changePassword.getStyleClass().add("ghost");
         changePassword.setOnAction(event -> changePassword());
-        passwordCard = Components.card(text("user.profile.password"), currentPassword, newPassword,
+        passwordCard = Components.card(text("user.profile.security"), currentPassword, newPassword,
                 Components.row(12, changePassword, passwordStatus));
         currentPassword.setMaxWidth(360);
         newPassword.setMaxWidth(360);
@@ -133,10 +142,28 @@ public final class ProfilePage extends UserPage {
         Button notices = new Button(text("user.nav.notifications"));
         notices.getStyleClass().add("ghost");
         notices.setOnAction(event -> context.open("notifications", null));
-        VBox stats = Components.card(text("user.profile.stats"), Components.row(24, earnings, completed, rating),
-                Components.row(12, wallet, support), Components.row(12, jobs, listings, applications, notices));
-        VBox column = new VBox(16, Components.card(identity), stats, details, passwordCard);
-        column.setMaxWidth(640);
+        completed.setVisible(false);
+        completed.setManaged(false);
+        rating.setVisible(false);
+        rating.setManaged(false);
+        statsCard = Components.card(text("user.profile.stats"), Components.row(28, rating, completed));
+        statsCard.setVisible(false);
+        statsCard.setManaged(false);
+        VBox walletCard = Components.card(text("user.profile.wallet_title"),
+                Components.wrapped(text("user.profile.wallet_body"), "muted"), wallet);
+        Button privacy = new Button(text("legal.privacy"));
+        privacy.getStyleClass().add("ghost");
+        privacy.setOnAction(event -> showText("legal.privacy", "legal.privacy_body"));
+        Button blocked = new Button(text("user.profile.blocked"));
+        blocked.getStyleClass().add("ghost");
+        blocked.setOnAction(event -> showBlocked());
+        VBox privacyCard = Components.card(text("user.profile.privacy"),
+                Components.wrapped(text("user.profile.privacy_body"), "muted"),
+                Components.row(12, privacy, blocked));
+        VBox shortcuts = Components.card(text("user.member.activity"),
+                Components.row(12, support), Components.row(12, jobs, listings, applications, notices));
+        VBox column = new VBox(16, Components.card(identity), statsCard, walletCard, details, passwordCard, privacyCard, shortcuts);
+        column.setMaxWidth(760);
         ScrollPane scroll = new ScrollPane(column);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("detail-scroll");
@@ -154,20 +181,8 @@ public final class ProfilePage extends UserPage {
         passwordCard.setVisible(context.graph().session().usesPassword());
         passwordCard.setManaged(context.graph().session().usesPassword());
         context.load(() -> context.graph().users().current(context.session()), this::fill);
-        context.load(() -> {
-            var session = context.session();
-            var wallet = context.graph().wallets().wallet(session);
-            var stars = context.graph().walkListings().walkerRatings(session, List.of(session.userId())).get(session.userId());
-            return new Object[]{wallet, stars};
-        }, loaded -> {
-            var wallet = (az.miyav.domain.wallet.Wallet) loaded[0];
-            var stars = (az.miyav.domain.walk.WalkerRating) loaded[1];
-            earnings.setText(text("user.profile.stat_earnings", wallet.earned().stripTrailingZeros().toPlainString()));
-            completed.setText(text("user.profile.stat_completed", wallet.completedWalks()));
-            rating.setText(stars == null ? text("user.profile.stat_rating_none")
-                    : text("user.profile.stat_rating", stars.average().toPlainString(), stars.count()));
-        }, code -> {
-        });
+        context.load(() -> context.graph().walkListings().memberStats(context.session(), context.session().userId()).orElse(null),
+                this::showStats, code -> showStats(null));
     }
 
     private void fill(User loaded) {
@@ -182,7 +197,7 @@ public final class ProfilePage extends UserPage {
         profileStatus.setText("");
         renderAvatar(null);
         if (loaded.avatarPath() != null) {
-            context.load(() -> context.graph().users().avatar(loaded), bytes -> renderAvatar(Components.image(bytes, 192, 192)),
+            context.load(() -> context.graph().users().avatar(loaded), bytes -> renderAvatar(Components.image(bytes, 384, 384)),
                     code -> {
                     });
         }
@@ -199,11 +214,11 @@ public final class ProfilePage extends UserPage {
     private void renderAvatar(Image image) {
         if (image == null) {
             String name = user == null ? "" : user.fullName().trim();
-            avatar.getChildren().setAll(Components.avatar(name.isEmpty() ? "🐾" : name.substring(0, 1).toUpperCase(context.locale()), 96));
+            avatar.getChildren().setAll(Components.avatar(name.isEmpty() ? "🐾" : name.substring(0, 1).toUpperCase(context.locale()), AVATAR));
             return;
         }
-        javafx.scene.image.ImageView view = Components.cover(image, 96, 96);
-        view.setClip(new Circle(48, 48, 48));
+        javafx.scene.image.ImageView view = Components.cover(image, AVATAR, AVATAR);
+        view.setClip(new Circle(AVATAR / 2, AVATAR / 2, AVATAR / 2));
         avatar.getChildren().setAll(view);
     }
 
@@ -235,6 +250,84 @@ public final class ProfilePage extends UserPage {
                 }, code -> profileStatus.setText(text(code)));
     }
 
+    /** Hides both figures when member_stats has nothing real to show. Never paints a zero or a placeholder star. */
+    private void showStats(MemberStats stats) {
+        boolean showRating = stats != null && stats.showRating();
+        boolean showCompleted = stats != null && stats.showCompleted();
+        rating.setVisible(showRating);
+        rating.setManaged(showRating);
+        completed.setVisible(showCompleted);
+        completed.setManaged(showCompleted);
+        statsCard.setVisible(showRating || showCompleted);
+        statsCard.setManaged(showRating || showCompleted);
+        if (showRating) {
+            rating.setText(text("user.profile.stat_stars", stats.average().orElseThrow().toPlainString()));
+        }
+        if (showCompleted) {
+            completed.setText(text("user.profile.stat_completed", stats.completed()));
+        }
+    }
+
+    private void showText(String titleKey, String bodyKey) {
+        Stage stage = new Stage();
+        if (context.window() != null) {
+            stage.initOwner(context.window());
+        }
+        stage.initModality(Modality.WINDOW_MODAL);
+        stage.setTitle(text(titleKey));
+        Label body = Components.wrapped(text(bodyKey));
+        body.setMaxWidth(560);
+        ScrollPane scroll = new ScrollPane(body);
+        scroll.setFitToWidth(true);
+        scroll.setPrefViewportHeight(360);
+        Button close = new Button("OK");
+        close.getStyleClass().add("primary");
+        close.setOnAction(event -> stage.close());
+        VBox box = new VBox(16, Components.label(text(titleKey), "sheet-title"), scroll, close);
+        box.setPadding(new javafx.geometry.Insets(22));
+        stage.setScene(new javafx.scene.Scene(box, 620, 480));
+        stage.show();
+    }
+
+    private void showBlocked() {
+        if (context.graph().safety() == null) {
+            return;
+        }
+        context.load(() -> {
+            var session = context.session();
+            List<Blocked> people = new ArrayList<>();
+            for (UUID id : context.graph().safety().blocked(session)) {
+                String name = context.graph().discovery().publisher(session, id).map(PublicProfile::fullName).orElse("");
+                people.add(new Blocked(id, name.isBlank() ? text("user.member.missing") : name));
+            }
+            return people;
+        }, people -> {
+            if (people.isEmpty()) {
+                showText("user.profile.blocked", "user.profile.blocked_empty");
+                return;
+            }
+            Dialog<Blocked> dialog = new Dialog<>();
+            if (context.window() != null) {
+                dialog.initOwner(context.window());
+            }
+            dialog.setTitle(text("user.profile.blocked"));
+            ListView<Blocked> list = new ListView<>();
+            list.getItems().setAll(people);
+            list.setPrefHeight(280);
+            dialog.getDialogPane().setContent(list);
+            ButtonType unblock = new ButtonType(text("user.profile.unblock"));
+            dialog.getDialogPane().getButtonTypes().addAll(unblock, ButtonType.CLOSE);
+            dialog.setResultConverter(button -> button == unblock ? list.getSelectionModel().getSelectedItem() : null);
+            dialog.showAndWait().ifPresent(person -> context.load(() -> {
+                context.graph().safety().unblock(context.session(), person.id);
+                return Boolean.TRUE;
+            }, done -> {
+                context.status(text("user.profile.unblocked"));
+                showBlocked();
+            }));
+        });
+    }
+
     private void changePassword() {
         String current = currentPassword.getText();
         String next = newPassword.getText();
@@ -244,5 +337,12 @@ public final class ProfilePage extends UserPage {
             newPassword.clear();
             passwordStatus.setText(text("user.profile.password_changed"));
         }, code -> passwordStatus.setText(text(code)));
+    }
+
+    private record Blocked(UUID id, String name) {
+        @Override
+        public String toString() {
+            return name;
+        }
     }
 }

@@ -6,17 +6,17 @@
     android:layout_gravity="center"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="32dp"
+    android:padding="18dp"
     android:visibility="gone">
 
     <ImageView
         android:id="@+id/stateMark"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_round_surface"
         android:backgroundTint="@color/pastel_mint"
         android:contentDescription="@null"
-        android:padding="18dp"
+        android:padding="12dp"
         android:src="@drawable/ic_paw"
         android:visibility="gone"
         app:tint="@color/brand_coral" />
@@ -33,7 +33,7 @@
         android:id="@+id/stateMessage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:gravity="center"
         android:textAppearance="@style/TextAppearance.Miyav.Caption" />
 
@@ -42,9 +42,12 @@
         style="@style/Widget.Miyav.Button.Outlined"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:paddingStart="28dp"
-        android:paddingEnd="28dp"
+        android:layout_marginTop="8dp"
+        android:minHeight="40dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
         android:text="@string/state_retry"
         android:visibility="gone" />
 </LinearLayout>

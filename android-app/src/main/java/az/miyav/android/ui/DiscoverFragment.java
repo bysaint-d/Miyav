@@ -63,6 +63,22 @@ public class DiscoverFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentDiscoverBinding.inflate(inflater, container, false);
         walkMode = savedInstanceState == null || savedInstanceState.getBoolean(STATE_WALKS, true);
+        if (savedInstanceState == null && getArguments() != null) {
+            walkMode = !"adoption".equals(getArguments().getString("mode", "walks"));
+            String queryText = getArguments().getString("query", "");
+            if (!queryText.isEmpty()) {
+                binding.searchInput.setText(queryText);
+            }
+        }
+        boolean stacked = true;
+        for (Fragment parent = getParentFragment(); parent != null; parent = parent.getParentFragment()) {
+            if (parent instanceof HomeFragment) {
+                stacked = false;
+                break;
+            }
+        }
+        binding.backButton.setVisibility(stacked ? View.VISIBLE : View.GONE);
+        binding.backButton.setOnClickListener(view -> Ui.nav(this).popBackStack());
         filters = PetFiltersSheet.restore(savedInstanceState);
         binding.modeGroup.check(walkMode ? R.id.modeWalks : R.id.modeAdoption);
         binding.modeGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
@@ -142,8 +158,6 @@ public class DiscoverFragment extends Fragment {
                 Ui.nav(this).navigate(walkMode ? R.id.action_global_walk_editor : R.id.action_home_to_editor);
             }
         });
-        binding.nearMeCard.setOnClickListener(view -> openTab(R.id.tab_walk));
-        binding.placesCard.setOnClickListener(view -> openTab(R.id.tab_vets));
         binding.favoritesButton.setOnClickListener(view -> Ui.nav(this).navigate(R.id.action_global_favorites));
         binding.messagesButton.setOnClickListener(view -> {
             if (Gate.require(this, ProtectedAction.SEND_MESSAGE)) {
@@ -161,11 +175,6 @@ public class DiscoverFragment extends Fragment {
         refreshHello();
     }
 
-    private void openTab(int itemId) {
-        if (getParentFragment() instanceof HomeFragment home) {
-            home.openTab(itemId);
-        }
-    }
 
     /** Uses the signed-in member's real name when the profile is already available. */
     private void refreshHello() {
@@ -230,17 +239,15 @@ public class DiscoverFragment extends Fragment {
     private void bindGreeting() {
         if (helloName != null && !helloName.isEmpty()) {
             binding.greetingView.setText(getString(R.string.home_hello, helloName));
-            binding.greetingHint.setText(walkMode ? R.string.walks_greeting : R.string.home_greeting);
         } else {
             binding.greetingView.setText(walkMode ? R.string.walks_greeting : R.string.home_greeting);
-            binding.greetingHint.setText(R.string.brand_tagline);
         }
     }
 
     private void applyMode() {
         bindGreeting();
         binding.petList.setAdapter(walkMode ? walks : adapter);
-        binding.searchLayout.setVisibility(walkMode ? View.GONE : View.VISIBLE);
+        binding.searchLayout.setVisibility(View.VISIBLE);
         binding.nearbyChip.setVisibility(walkMode ? View.GONE : View.VISIBLE);
         binding.filtersChip.setVisibility(walkMode ? View.GONE : View.VISIBLE);
         binding.cityLayout.setEnabled(walkMode || nearLatitude == null);
@@ -259,6 +266,7 @@ public class DiscoverFragment extends Fragment {
         boolean firstPage = offset == 0;
         PetSpecies speciesValue = species.value();
         String cityValue = city.value();
+        String search = Ui.text(binding.searchInput);
         if (firstPage && walks.isEmpty() && !binding.refresh.isRefreshing()) {
             States.hide(binding.state);
             binding.skeleton.setVisibility(View.VISIBLE);
@@ -266,7 +274,9 @@ public class DiscoverFragment extends Fragment {
         Ui.run(this, () -> {
             var app = Ui.app(this);
             var viewer = app.auth().viewer();
-            var page = app.walkListings().board(viewer, speciesValue, cityValue, PAGE, offset);
+            var page = search.isEmpty()
+                    ? app.walkListings().board(viewer, speciesValue, cityValue, PAGE, offset)
+                    : app.walkListings().matching(viewer, speciesValue, cityValue, search, PAGE, offset);
             return new Page<>(page.size(), app.safety().visible(viewer, page, WalkListing::ownerId));
         }, result -> {
             var listings = result.items;

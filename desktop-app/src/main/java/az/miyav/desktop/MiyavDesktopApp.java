@@ -36,8 +36,8 @@ public final class MiyavDesktopApp extends Application {
         if (icon != null) {
             stage.getIcons().add(new Image(icon));
         }
-        stage.setMinWidth(980);
-        stage.setMinHeight(660);
+        stage.setMinWidth(1120);
+        stage.setMinHeight(700);
         graph.session().prime();
         showDiscover();
         stage.show();

@@ -307,6 +307,10 @@
             android:name="listingId"
             android:defaultValue=""
             app:argType="string" />
+        <argument
+            android:name="petId"
+            android:defaultValue=""
+            app:argType="string" />
     </fragment>
 
     <fragment
@@ -426,6 +430,48 @@
         android:id="@+id/notificationsFragment"
         android:name="az.miyav.android.ui.NotificationsFragment"
         android:label="@string/notifications_title" />
+
+    <action
+        android:id="@+id/action_global_listings"
+        app:destination="@id/listingsFragment"
+        app:enterAnim="@anim/slide_in"
+        app:exitAnim="@anim/slide_out"
+        app:popEnterAnim="@anim/pop_in"
+        app:popExitAnim="@anim/pop_out" />
+
+    <fragment
+        android:id="@+id/listingsFragment"
+        android:name="az.miyav.android.ui.DiscoverFragment"
+        android:label="@string/home_title">
+        <argument
+            android:name="mode"
+            android:defaultValue="walks"
+            app:argType="string" />
+        <argument
+            android:name="query"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_place"
+        app:destination="@id/placeDetailFragment"
+        app:enterAnim="@anim/slide_in"
+        app:exitAnim="@anim/slide_out"
+        app:popEnterAnim="@anim/pop_in"
+        app:popExitAnim="@anim/pop_out" />
+
+    <fragment
+        android:id="@+id/placeDetailFragment"
+        android:name="az.miyav.android.ui.PlaceDetailFragment"
+        android:label="@string/places_title">
+        <argument
+            android:name="placeId"
+            app:argType="string" />
+        <argument
+            android:name="kind"
+            app:argType="string" />
+    </fragment>
 
     <fragment
         android:id="@+id/passwordFragment"

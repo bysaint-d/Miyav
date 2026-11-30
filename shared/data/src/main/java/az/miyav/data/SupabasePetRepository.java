@@ -30,7 +30,7 @@ import java.util.UUID;
 
 public final class SupabasePetRepository implements PetRepository {
     static final String SELECT = "id,owner_id,name,species,breed,age_months,gender,city,description,status,photos,"
-            + "vaccination,latitude,longitude,location_name,premium_until";
+            + "vaccination,latitude,longitude,location_name,premium_until,created_at";
     private static final Type ROWS = new TypeToken<List<ListingRow>>() {
     }.getType();
     private final SupabaseClient client;
@@ -206,6 +206,21 @@ public final class SupabasePetRepository implements PetRepository {
         return saved.get(0);
     }
 
+    @Override
+    public void deleteOwned(AuthSession session, UUID id) {
+        String status = "status=in.(deleted,adopted)";
+        HttpExchange response = client.send(
+                "DELETE",
+                "/rest/v1/adoption_listings?id=eq." + id + "&owner_id=eq." + session.userId() + "&" + status,
+                session,
+                null,
+                Map.of("Prefer", "return=representation")
+        );
+        if (response.status() / 100 != 2 || response.body() == null || response.body().isBlank() || "[]".equals(response.body().trim())) {
+            throw new PersistenceException("listing.delete_failed");
+        }
+    }
+
     static JsonObject listingBody(Pet pet, boolean update) {
         JsonObject body = new JsonObject();
         if (!update) {
@@ -282,7 +297,8 @@ public final class SupabasePetRepository implements PetRepository {
                 ListingStatusMapper.toDomain(row.status),
                 photos,
                 new ListingExtras(Vaccination.fromDatabase(row.vaccination), location,
-                        row.premium_until == null ? null : Timestamps.parse(row.premium_until))
+                        row.premium_until == null ? null : Timestamps.parse(row.premium_until),
+                        row.created_at == null ? null : Timestamps.parse(row.created_at))
         );
     }
 
@@ -321,5 +337,6 @@ public final class SupabasePetRepository implements PetRepository {
         Double longitude;
         String location_name;
         String premium_until;
+        String created_at;
     }
 }

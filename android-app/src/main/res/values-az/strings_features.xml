@@ -53,6 +53,7 @@
     <!-- Profil: gəzdirən statistikası və dəstək -->
     <string name="profile_stat_earnings">Qazanc</string>
     <string name="profile_stat_completed">Tamamlanmış işlər</string>
+    <string name="profile_stat_completed_count">%1$d tamamlanan iş</string>
     <string name="profile_stat_rating">Reytinq</string>
     <string name="profile_stat_none">—</string>
     <string name="profile_stat_money">%1$s ₼</string>

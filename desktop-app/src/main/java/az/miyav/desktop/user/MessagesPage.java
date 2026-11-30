@@ -198,6 +198,7 @@ public final class MessagesPage extends UserPage {
         lastMessage = null;
         chatTitle.setText(conversation.otherName() == null || conversation.otherName().isBlank()
                 ? text("user.messages.unknown") : conversation.otherName());
+        PersonLinks.bind(chatTitle, context, conversation.otherUserId());
         thread.getChildren().setAll(Components.label("…", "muted"));
         enableCompose(true);
         live.close();

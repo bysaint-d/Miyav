@@ -98,6 +98,7 @@ public class MiyavApplication extends Application {
 
     @Override
     public void onCreate() {
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
         super.onCreate();
         AppLocale.apply(this, AppLocale.current(this));
         MiyavBackend backend = MiyavBackend.connect(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY);

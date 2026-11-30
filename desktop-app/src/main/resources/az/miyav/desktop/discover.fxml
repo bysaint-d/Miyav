@@ -25,10 +25,6 @@
                 <Insets top="20" right="24" bottom="12" left="24"/>
             </padding>
             <HBox spacing="10" alignment="CENTER_LEFT">
-                <VBox spacing="0">
-                    <Label text="MIYAV." styleClass="wordmark"/>
-                    <Label fx:id="tagline" styleClass="caption"/>
-                </VBox>
                 <Label fx:id="modeBadge" styleClass="badge"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button fx:id="az" onAction="#useAz" styleClass="ghost" mnemonicParsing="false"/>
@@ -37,7 +33,6 @@
                 <Button fx:id="adminButton" onAction="#onAdmin" styleClass="ghost" mnemonicParsing="false"/>
                 <Button fx:id="accountButton" onAction="#onAccount" styleClass="primary" mnemonicParsing="false"/>
             </HBox>
-            <HBox fx:id="nav" spacing="8" alignment="CENTER_LEFT"/>
             <HBox fx:id="searchRow" spacing="10" alignment="CENTER_LEFT">
                 <ToggleButton fx:id="adoptionMode" onAction="#onAdoptionMode" styleClass="chip" mnemonicParsing="false"/>
                 <ToggleButton fx:id="walkMode" onAction="#onWalkMode" styleClass="chip" mnemonicParsing="false"/>
@@ -55,6 +50,18 @@
             </HBox>
         </VBox>
     </top>
+    <left>
+        <VBox styleClass="member-sidebar" prefWidth="248" minWidth="220" spacing="10">
+            <padding>
+                <Insets top="22" right="14" bottom="18" left="14"/>
+            </padding>
+            <VBox spacing="2">
+                <Label text="MIYAV." styleClass="wordmark"/>
+                <Label fx:id="tagline" styleClass="caption" wrapText="true"/>
+            </VBox>
+            <VBox fx:id="nav" spacing="4" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </left>
     <center>
         <SplitPane fx:id="discoverPane" dividerPositions="0.4" styleClass="split">
             <BorderPane.margin>

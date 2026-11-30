@@ -14,6 +14,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -21,6 +23,7 @@ import az.miyav.android.MiyavApplication;
 import az.miyav.android.R;
 import az.miyav.android.databinding.DialogRateWalkerBinding;
 import az.miyav.android.databinding.FragmentWalkDetailBinding;
+import az.miyav.android.databinding.ItemWalkPhotoBinding;
 import az.miyav.android.databinding.ItemWalkOfferBinding;
 import az.miyav.android.data.SyncOutboxEntry;
 import az.miyav.android.sync.OutboxPolicy;
@@ -64,7 +67,17 @@ public class WalkDetailFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentWalkDetailBinding.inflate(inflater, container, false);
-        listingId = UUID.fromString(requireArguments().getString("listingId"));
+        String rawId = requireArguments().getString("listingId");
+        try {
+            listingId = rawId == null || rawId.isBlank() ? null : UUID.fromString(rawId);
+        } catch (IllegalArgumentException invalid) {
+            listingId = null;
+        }
+        if (listingId == null) {
+            binding.toolbar.setNavigationOnClickListener(view -> Ui.nav(this).popBackStack());
+            States.message(binding.state, R.string.listing_unavailable, null);
+            return binding.getRoot();
+        }
         binding.toolbar.setNavigationOnClickListener(view -> Ui.nav(this).popBackStack());
         binding.offerButton.setOnClickListener(view -> offer());
         binding.offerPriceInput.addTextChangedListener(new android.text.TextWatcher() {
@@ -126,6 +139,9 @@ public class WalkDetailFragment extends Fragment {
     }
 
     private void load() {
+        if (listingId == null || binding == null) {
+            return;
+        }
         if (listing == null) {
             States.loading(binding.state);
         }
@@ -206,6 +222,12 @@ public class WalkDetailFragment extends Fragment {
         if (photo != null) {
             Ui.app(this).photos().walkPet(binding.petPhotoView, photo);
             binding.petPhotoView.setOnClickListener(view -> PhotoViewerDialog.openWalkPet(getChildFragmentManager(), photo));
+        }
+        List<String> extra = WalkGallery.paths(requireContext(), listing.id());
+        binding.photoRail.setVisibility(extra.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!extra.isEmpty()) {
+            binding.photoRail.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
+            binding.photoRail.setAdapter(new ExtraPhotos(extra));
         }
         binding.titleView.setText(details.petName());
         binding.statusView.setText(Labels.status(context, listing.status()));
@@ -655,6 +677,45 @@ public class WalkDetailFragment extends Fragment {
             this.mine = mine;
             this.resume = resume;
             this.ratings = ratings;
+        }
+    }
+
+    private final class ExtraPhotos extends RecyclerView.Adapter<ExtraPhotos.Holder> {
+        private final List<String> paths;
+
+        ExtraPhotos(List<String> paths) {
+            this.paths = paths;
+        }
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            ItemWalkPhotoBinding row = ItemWalkPhotoBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+            row.coverView.setVisibility(View.GONE);
+            row.removeButton.setVisibility(View.GONE);
+            return new Holder(row);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            String path = paths.get(position);
+            Ui.app(WalkDetailFragment.this).photos().walkPet(holder.binding.photoView, path);
+            holder.binding.photoView.setOnClickListener(view ->
+                    PhotoViewerDialog.openWalkPet(getChildFragmentManager(), path));
+        }
+
+        @Override
+        public int getItemCount() {
+            return paths.size();
+        }
+
+        final class Holder extends RecyclerView.ViewHolder {
+            final ItemWalkPhotoBinding binding;
+
+            Holder(ItemWalkPhotoBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
+            }
         }
     }
 }

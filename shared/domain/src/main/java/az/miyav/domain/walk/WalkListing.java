@@ -22,6 +22,9 @@ public final class WalkListing {
     private String petPhotoPath;
     private Integer walkerRating;
     private String walkerReview = "";
+    private String cancelReason = "";
+    private UUID cancelledBy;
+    private Instant cancelledAt;
 
     public WalkListing(UUID id, UUID ownerId, WalkListingDetails details, WalkListingStatus status, UUID walkerId,
                        Instant createdAt) {
@@ -117,6 +120,29 @@ public final class WalkListing {
         copy.petPhotoPath = petPhotoPath;
         copy.walkerRating = walkerRating;
         copy.walkerReview = walkerReview;
+        copy.cancelReason = cancelReason;
+        copy.cancelledBy = cancelledBy;
+        copy.cancelledAt = cancelledAt;
+        return copy;
+    }
+
+    public String cancelReason() {
+        return cancelReason == null ? "" : cancelReason;
+    }
+
+    public Optional<UUID> cancelledBy() {
+        return Optional.ofNullable(cancelledBy);
+    }
+
+    public Optional<Instant> cancelledAt() {
+        return Optional.ofNullable(cancelledAt);
+    }
+
+    public WalkListing withCancellation(String reason, UUID by, Instant at) {
+        WalkListing copy = copy();
+        copy.cancelReason = reason == null ? "" : reason;
+        copy.cancelledBy = by;
+        copy.cancelledAt = at;
         return copy;
     }
 

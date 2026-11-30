@@ -68,6 +68,15 @@ public final class SupabaseOwnPetRepository implements OwnPetRepository {
 
     @Override
     public PetProfile setPhoto(AuthSession session, UUID petId, byte[] jpeg) {
+        String path = keepPhoto(session, petId, jpeg);
+        JsonObject body = new JsonObject();
+        body.addProperty("photo_path", path);
+        return single(client.send("PATCH", "/rest/v1/pets?id=eq." + petId + "&select=" + SELECT, session,
+                body.toString(), Map.of("Prefer", "return=representation")));
+    }
+
+    @Override
+    public String keepPhoto(AuthSession session, UUID petId, byte[] jpeg) {
         requireSession(session);
         if (jpeg == null || jpeg.length < 3 || jpeg[0] != (byte) 0xFF || jpeg[1] != (byte) 0xD8) {
             throw new ValidationException("validation.pet");
@@ -84,10 +93,7 @@ public final class SupabaseOwnPetRepository implements OwnPetRepository {
         if (upload.status() / 100 != 2) {
             throw new PersistenceException("network.unavailable");
         }
-        JsonObject body = new JsonObject();
-        body.addProperty("photo_path", path);
-        return single(client.send("PATCH", "/rest/v1/pets?id=eq." + petId + "&select=" + SELECT, session,
-                body.toString(), Map.of("Prefer", "return=representation")));
+        return path;
     }
 
     @Override

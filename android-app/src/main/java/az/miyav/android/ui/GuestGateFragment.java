@@ -37,6 +37,7 @@ public class GuestGateFragment extends Fragment implements HomeFragment.GuestTab
             case APPLICATIONS -> R.string.guest_gate_applications_title;
             case PAY -> R.string.guest_gate_pay_title;
             case SEND_MESSAGE -> R.string.guest_gate_messages_title;
+            case MANAGE_LISTINGS -> R.string.guest_gate_activities_title;
             default -> R.string.guest_gate_pets_title;
         });
         binding.iconView.setImageResource(switch (action) {
@@ -44,6 +45,7 @@ public class GuestGateFragment extends Fragment implements HomeFragment.GuestTab
             case APPLICATIONS -> R.drawable.ic_document;
             case PAY -> R.drawable.ic_shield;
             case SEND_MESSAGE -> R.drawable.ic_chat;
+            case MANAGE_LISTINGS -> R.drawable.ic_list;
             default -> R.drawable.ic_paw;
         });
         binding.bodyView.setText(Gate.prompt(action));

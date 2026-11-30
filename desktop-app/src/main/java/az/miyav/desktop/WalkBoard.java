@@ -59,6 +59,7 @@ final class WalkBoard {
     private final Consumer<String> status;
     private final Predicate<PendingAction> gate;
     private final ChatOpener chats;
+    private final Consumer<UUID> openProfile;
     private final Map<String, Image> photos = new ConcurrentHashMap<>();
     private final ListView<WalkListing> list = new ListView<>();
     private final Label placeholder = Components.wrapped("", "muted");
@@ -79,18 +80,26 @@ final class WalkBoard {
     private int generation;
 
     WalkBoard(DesktopGraph graph, Supplier<Window> window, Consumer<String> status, Predicate<PendingAction> gate,
-              ChatOpener chats) {
+              ChatOpener chats, Consumer<UUID> openProfile) {
         this.graph = graph;
         this.window = window;
         this.status = status;
         this.gate = gate;
         this.chats = chats;
+        this.openProfile = openProfile;
         list.setCellFactory(cells -> new WalkCell());
         list.getSelectionModel().selectedItemProperty().addListener((observable, before, listing) -> show(listing));
         offer.getStyleClass().add("primary");
         offer.setOnAction(event -> offer());
         chat.getStyleClass().add("ghost");
         chat.setOnAction(event -> chat());
+        owner.getStyleClass().add("person-link");
+        owner.setCursor(javafx.scene.Cursor.HAND);
+        owner.setOnMouseClicked(event -> {
+            if (selected != null && openProfile != null) {
+                openProfile.accept(selected.ownerId());
+            }
+        });
         HBox actions = new HBox(8, offer, chat);
         StackPane photoFrame = new StackPane(photoGlyph, photo);
         photoFrame.getStyleClass().add("photo-placeholder");

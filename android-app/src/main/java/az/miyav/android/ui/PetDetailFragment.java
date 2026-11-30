@@ -70,7 +70,12 @@ public class PetDetailFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentPetDetailBinding.inflate(inflater, container, false);
-        petId = UUID.fromString(requireArguments().getString("petId"));
+        petId = listingId(requireArguments().getString("petId"));
+        if (petId == null) {
+            binding.content.setVisibility(View.GONE);
+            States.message(binding.state, R.string.listing_unavailable, null);
+            return binding.getRoot();
+        }
         binding.backButton.setOnClickListener(view -> Ui.nav(this).popBackStack());
         photos = new PhotoAdapter(Ui.app(this), null);
         photos.onOpen(position -> {
@@ -129,8 +134,22 @@ public class PetDetailFragment extends Fragment {
         return binding.getRoot();
     }
 
+    private static UUID listingId(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException invalid) {
+            return null;
+        }
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        if (petId == null) {
+            return;
+        }
         if (pet == null) {
             Pet cached = Ui.app(this).cache().listing(petId);
             if (cached != null) {
@@ -153,7 +172,9 @@ public class PetDetailFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        binding.mapPreview.onResume();
+        if (binding.mapPreview.isAttachedToWindow()) {
+            binding.mapPreview.onResume();
+        }
         if (stale || loadedAt == 0 || android.os.SystemClock.elapsedRealtime() - loadedAt > FRESH_MS) {
             stale = false;
             load();
@@ -162,7 +183,9 @@ public class PetDetailFragment extends Fragment {
 
     @Override
     public void onPause() {
-        binding.mapPreview.onPause();
+        if (binding != null && binding.mapPreview.isAttachedToWindow()) {
+            binding.mapPreview.onPause();
+        }
         super.onPause();
     }
 
@@ -175,6 +198,9 @@ public class PetDetailFragment extends Fragment {
     }
 
     private void load() {
+        if (petId == null || binding == null) {
+            return;
+        }
         if (pet == null) {
             binding.skeleton.setVisibility(View.VISIBLE);
         }
@@ -270,7 +296,7 @@ public class PetDetailFragment extends Fragment {
         binding.photoCounter.setVisibility(pet.photoPaths().size() > 1 ? View.VISIBLE : View.GONE);
         binding.photoCounter.setText(getString(R.string.format_counter, 1, Math.max(1, pet.photoPaths().size())));
         showLocation(pet.location());
-        boolean owner = pet.ownerId().equals(loaded.viewer);
+        boolean owner = loaded.viewer != null && pet.ownerId().equals(loaded.viewer);
         binding.shareButton.setVisibility(pet.status() == PetStatus.PUBLISHED ? View.VISIBLE : View.GONE);
         binding.favoriteButton.setVisibility(pet.status() == PetStatus.PUBLISHED && !owner ? View.VISIBLE : View.GONE);
         showFavorite(loaded.favorite);
@@ -371,6 +397,14 @@ public class PetDetailFragment extends Fragment {
     private void showLocation(ListingLocation location) {
         binding.locationSection.setVisibility(location == null ? View.GONE : View.VISIBLE);
         if (location == null) {
+            return;
+        }
+        if (binding.mapPreview.getWidth() == 0 || binding.mapPreview.getHeight() == 0) {
+            binding.mapPreview.post(() -> {
+                if (binding != null && pet != null) {
+                    showLocation(pet.location());
+                }
+            });
             return;
         }
         GeoPoint point = new GeoPoint(location.latitude(), location.longitude());

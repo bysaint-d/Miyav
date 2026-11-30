@@ -3,26 +3,25 @@
  * see docs/DESIGN_SYSTEM.md. Components below only reference these tokens.
  */
 .root {
-    -miyav-background: #F8F5F0;
+    -miyav-background: #FFFFFF;
     -miyav-surface: #FFFFFF;
-    -miyav-mint: #FDEBDD;
-    -miyav-sage: #F6C9A6;
-    -miyav-peach: #F5C6A5;
-    -miyav-peach-soft: #FBE7D9;
-    -miyav-primary: #D2601A;
-    -miyav-primary-hover: #B4500F;
-    -miyav-text: #2A2420;
-    /* #9A8F86 is kept for decoration; text uses #6F6660 to reach 4.5:1 on cream. */
-    -miyav-muted: #6F6660;
-    -miyav-decor: #9A8F86;
-    -miyav-line: #EDE5DB;
+    -miyav-mint: #FFF4EC;
+    -miyav-sage: #F4F1EE;
+    -miyav-peach: #FFF4EC;
+    -miyav-peach-soft: #FFF6EF;
+    -miyav-primary: #FF7A1A;
+    -miyav-primary-hover: #F36B16;
+    -miyav-text: #26352F;
+    -miyav-muted: #737373;
+    -miyav-decor: #737373;
+    -miyav-line: #F2F2F2;
     -miyav-danger: #B5533C;
     -miyav-danger-soft: #F8E1D9;
-    -miyav-warning-soft: #FBEFD3;
+    -miyav-warning-soft: #FFF3E8;
     -miyav-warning: #8A6A1F;
 
     -fx-font-family: "Segoe UI", "Inter", "Arial";
-    -fx-font-size: 14px;
+    -fx-font-size: 14.5px;
     -fx-text-fill: -miyav-text;
     -fx-background-color: -miyav-background;
 }
@@ -76,9 +75,15 @@
 }
 
 .stat-value {
-    -fx-font-size: 30px;
+    -fx-font-size: 28px;
     -fx-font-weight: 700;
     -fx-text-fill: -miyav-text;
+}
+
+.stat-stars {
+    -fx-font-size: 28px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -miyav-primary;
 }
 
 .stat-label {
@@ -108,7 +113,7 @@
 }
 
 .hero {
-    -fx-background-color: linear-gradient(to right, #FDEBDD, #FEF4EC);
+    -fx-background-color: -miyav-mint;
     -fx-background-radius: 26;
     -fx-padding: 26 28 26 28;
 }
@@ -117,6 +122,12 @@
 .sidebar {
     -fx-background-color: -miyav-surface;
     -fx-padding: 26 16 20 16;
+    -fx-border-color: transparent -miyav-line transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.member-sidebar {
+    -fx-background-color: #FFF8F3;
     -fx-border-color: transparent -miyav-line transparent transparent;
     -fx-border-width: 0 1 0 0;
 }
@@ -207,6 +218,34 @@
     -fx-text-fill: white;
 }
 
+.person-link {
+    -fx-cursor: hand;
+}
+
+.person-link:hover {
+    -fx-text-fill: -miyav-primary;
+    -fx-underline: true;
+}
+
+.service-name {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+}
+
+.service-mark {
+    -fx-background-color: #FFF1E6;
+    -fx-background-radius: 22;
+}
+
+.service-glyph {
+    -fx-font-size: 40px;
+    -fx-text-fill: -miyav-primary;
+}
+
+.service-card:hover {
+    -fx-background-color: #FFF6EF;
+}
+
 .link {
     -fx-text-fill: -miyav-muted;
     -fx-border-color: transparent;
@@ -232,7 +271,7 @@
 
 .badge-peach {
     -fx-background-color: -miyav-peach-soft;
-    -fx-text-fill: #9A5A33;
+    -fx-text-fill: #A84A08;
 }
 
 .badge-warning {
@@ -246,7 +285,7 @@
 }
 
 .badge-neutral {
-    -fx-background-color: #EFEDE6;
+    -fx-background-color: #F2F2F2;
     -fx-text-fill: -miyav-muted;
 }
 
@@ -344,7 +383,7 @@
 
 .table-row-cell {
     -fx-background-color: transparent;
-    -fx-border-color: transparent transparent #F3F0E8 transparent;
+    -fx-border-color: transparent transparent #F2F2F2 transparent;
     -fx-cell-size: 52;
 }
 
@@ -377,7 +416,7 @@
 }
 
 .scroll-bar .thumb {
-    -fx-background-color: #DCD7CB;
+    -fx-background-color: #D9D9D9;
     -fx-background-radius: 8;
 }
 
@@ -420,17 +459,17 @@
     -fx-background-color: transparent;
 }
 
-.default-color0.chart-series-line { -fx-stroke: #D2601A; -fx-stroke-width: 3px; }
+.default-color0.chart-series-line { -fx-stroke: #E99A63; -fx-stroke-width: 3px; }
 .default-color1.chart-series-line { -fx-stroke: #4F8FBF; -fx-stroke-width: 3px; }
-.default-color0.chart-line-symbol { -fx-background-color: #D2601A, white; }
+.default-color0.chart-line-symbol { -fx-background-color: #E99A63, white; }
 .default-color1.chart-line-symbol { -fx-background-color: #4F8FBF, white; }
-.default-color0.chart-area-symbol, .default-color0.chart-legend-item-symbol { -fx-background-color: #D2601A; }
+.default-color0.chart-area-symbol, .default-color0.chart-legend-item-symbol { -fx-background-color: #E99A63; }
 .default-color1.chart-area-symbol, .default-color1.chart-legend-item-symbol { -fx-background-color: #4F8FBF; }
 .default-color2.chart-legend-item-symbol { -fx-background-color: #F2B544; }
-.default-color0.chart-bar { -fx-bar-fill: #D2601A; -fx-background-radius: 8 8 0 0; }
+.default-color0.chart-bar { -fx-bar-fill: #E99A63; -fx-background-radius: 8 8 0 0; }
 .default-color1.chart-bar { -fx-bar-fill: #4F8FBF; -fx-background-radius: 8 8 0 0; }
 .default-color2.chart-bar { -fx-bar-fill: #F2B544; -fx-background-radius: 8 8 0 0; }
-.default-color0.chart-pie { -fx-pie-color: #D2601A; }
+.default-color0.chart-pie { -fx-pie-color: #E99A63; }
 .default-color1.chart-pie { -fx-pie-color: #4F8FBF; }
 .default-color2.chart-pie { -fx-pie-color: #F2B544; }
 .default-color3.chart-pie { -fx-pie-color: #3E8B6C; }

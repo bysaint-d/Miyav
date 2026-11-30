@@ -53,6 +53,7 @@
     <!-- Профиль: статистика выгульщика и поддержка -->
     <string name="profile_stat_earnings">Заработок</string>
     <string name="profile_stat_completed">Выполнено</string>
+    <string name="profile_stat_completed_count">%1$d выполнено</string>
     <string name="profile_stat_rating">Рейтинг</string>
     <string name="profile_stat_none">—</string>
     <string name="profile_stat_money">%1$s ₼</string>

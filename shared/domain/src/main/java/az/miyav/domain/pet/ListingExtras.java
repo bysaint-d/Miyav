@@ -15,15 +15,21 @@ public final class ListingExtras {
     private final Vaccination vaccination;
     private final ListingLocation location;
     private final Instant premiumUntil;
+    private final Instant createdAt;
 
     public ListingExtras(Vaccination vaccination, ListingLocation location) {
         this(vaccination, location, null);
     }
 
     public ListingExtras(Vaccination vaccination, ListingLocation location, Instant premiumUntil) {
+        this(vaccination, location, premiumUntil, null);
+    }
+
+    public ListingExtras(Vaccination vaccination, ListingLocation location, Instant premiumUntil, Instant createdAt) {
         this.vaccination = vaccination == null ? Vaccination.UNKNOWN : vaccination;
         this.location = location;
         this.premiumUntil = premiumUntil;
+        this.createdAt = createdAt;
     }
 
     public Vaccination vaccination() {
@@ -36,6 +42,11 @@ public final class ListingExtras {
 
     public Optional<Instant> premiumUntil() {
         return Optional.ofNullable(premiumUntil);
+    }
+
+    /** When the adoption listing was created. Empty for rows loaded before this field was read. */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(createdAt);
     }
 
     public boolean premium(Instant now) {

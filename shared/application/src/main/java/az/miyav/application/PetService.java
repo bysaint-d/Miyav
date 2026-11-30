@@ -228,6 +228,15 @@ public final class PetService {
         return pets.save(session, existing.withStatus(PetStatus.ARCHIVED));
     }
 
+    /** Permanently removes an archived or adopted listing. The row must come back from the database. */
+    public void deleteArchived(AuthSession session, Pet existing) {
+        requireOwner(session, existing);
+        if (existing.status() != PetStatus.ARCHIVED && existing.status() != PetStatus.ADOPTED) {
+            throw new ValidationException("listing.delete_closed");
+        }
+        pets.deleteOwned(session, existing.id());
+    }
+
     public byte[] photo(AuthSession session, String path) {
         requireSession(session);
         return media.download(session, path);

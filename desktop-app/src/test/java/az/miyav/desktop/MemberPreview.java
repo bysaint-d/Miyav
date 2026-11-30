@@ -84,7 +84,7 @@ public final class MemberPreview {
     private static void capture(Path out) {
         try {
             Thread.sleep(4000);
-            List<ToggleButton> tabs = onFx(() -> ((HBox) scene().getRoot().lookup("#nav")).getChildren().stream()
+            List<ToggleButton> tabs = onFx(() -> ((javafx.scene.layout.Pane) scene().getRoot().lookup("#nav")).getChildren().stream()
                     .map(ToggleButton.class::cast).toList());
             int index = 0;
             for (ToggleButton tab : tabs) {

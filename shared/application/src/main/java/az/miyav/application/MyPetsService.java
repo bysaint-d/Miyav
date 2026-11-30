@@ -37,6 +37,11 @@ public final class MyPetsService {
         return pets.setPhoto(session, pet.id(), jpeg);
     }
 
+    public String keepPhoto(AuthSession session, PetProfile pet, byte[] jpeg) {
+        requireOwner(session, pet);
+        return pets.keepPhoto(session, pet.id(), jpeg);
+    }
+
     public byte[] photo(AuthSession session, String path) {
         requireSession(session);
         return pets.photo(session, path);

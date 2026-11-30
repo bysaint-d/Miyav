@@ -20,7 +20,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Vets and pet shops sorted by distance from the user. The list changes rarely, so it is cached briefly. */
+/**
+ * Directory of vets, pet shops, groomers and trainers, nearest first.
+ * These rows are map listings, not member accounts: the database stores no owner ratings and no completed jobs
+ * for them, so those indicators stay hidden on every card instead of showing 0.
+ */
 public final class PlacesService {
     /** Used when the device location is unknown: central Baku. */
     public static final double DEFAULT_LATITUDE = 40.4093;
@@ -82,15 +86,38 @@ public final class PlacesService {
             if (filter == Filter.ALWAYS_OPEN && !place.open24h()) {
                 continue;
             }
-            result.add(new Nearby(place, ListingLocation.distanceMeters(latitude, longitude, place.latitude(), place.longitude()), open));
+            double meters = distanceOrUnknown(latitude, longitude, place.latitude(), place.longitude());
+            result.add(new Nearby(place, meters, open));
         }
-        result.sort(Comparator.comparing((Nearby nearby) -> !nearby.place().sponsored()).thenComparingDouble(Nearby::meters));
+        result.sort(Comparator.comparing((Nearby nearby) -> !nearby.place().sponsored())
+                .thenComparingDouble(nearby -> Double.isFinite(nearby.meters()) ? nearby.meters() : Double.MAX_VALUE));
         return result;
+    }
+
+    /**
+     * Same haversine for every service kind. Missing coordinates, a swapped pair that is still outside
+     * Azerbaijan, or an origin outside the service area yield NaN so the UI shows no distance.
+     */
+    static double distanceOrUnknown(double originLat, double originLng, double placeLat, double placeLng) {
+        if (!ListingLocation.inArea(originLat, originLng) || !ListingLocation.inArea(placeLat, placeLng)) {
+            return Double.NaN;
+        }
+        return ListingLocation.distanceMeters(originLat, originLng, placeLat, placeLng);
     }
 
     /** Drops the cache, for pull-to-refresh. */
     public void refresh() {
         cache.clear();
+    }
+
+    /** One active place of this kind, or empty when it is hidden or unknown. */
+    public Optional<Place> find(Place.Kind kind, java.util.UUID id) {
+        for (Place place : load(kind)) {
+            if (place.id().equals(id)) {
+                return Optional.of(place);
+            }
+        }
+        return Optional.empty();
     }
 
     /** Admin console: every place, hidden ones included. */

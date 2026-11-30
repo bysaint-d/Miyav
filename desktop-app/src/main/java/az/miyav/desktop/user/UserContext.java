@@ -34,8 +34,24 @@ public final class UserContext {
         this.browser = browser;
     }
 
-    /** Opens a web link (WhatsApp support, for example) in the system browser. */
+    /** Opens a web link in the browser, or a tel: link in whatever calling app the system has. */
     public void openUrl(String url) {
+        if (url != null && url.regionMatches(true, 0, "tel:", 0, 4)) {
+            try {
+                if (java.awt.Desktop.isDesktopSupported() && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+                    java.awt.Desktop.getDesktop().browse(java.net.URI.create(url));
+                    return;
+                }
+            } catch (Exception ignored) {
+                // Windows often has no tel: handler on the AWT desktop; the shell is the next try.
+            }
+            try {
+                new ProcessBuilder("cmd", "/c", "start", "", url).start();
+            } catch (java.io.IOException exception) {
+                status.accept(text("error.generic"));
+            }
+            return;
+        }
         browser.accept(url);
     }
 

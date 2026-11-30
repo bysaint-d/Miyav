@@ -9,8 +9,8 @@ import az.miyav.domain.walk.MyWalks;
 import az.miyav.domain.walk.WalkListing;
 import az.miyav.domain.walk.WalkListingDetails;
 import az.miyav.domain.walk.WalkListingStatus;
+import az.miyav.domain.walk.MemberStats;
 import az.miyav.domain.walk.WalkOffer;
-import az.miyav.domain.walk.WalkerRating;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
@@ -205,19 +205,17 @@ public final class MyJobsPage extends UserPage {
         if (!owner) {
             context.graph().discovery().publisher(session, listing.ownerId()).ifPresent(profile -> profiles.put(listing.ownerId(), profile));
         }
-        Map<UUID, WalkerRating> ratings = walkers.isEmpty() ? Map.of() : context.graph().walkListings().walkerRatings(session, walkers);
+        Map<UUID, MemberStats> ratings = walkers.isEmpty() ? Map.of() : context.graph().walkListings().memberStats(session, walkers);
         return new People(offers, profiles, ratings);
     }
 
     private void renderPeople(WalkListing listing, boolean owner, People loaded, VBox people) {
         people.getChildren().clear();
         if (!owner) {
-            people.getChildren().add(Components.card(text("user.jobs.owner"),
-                    Components.label(name(loaded.profiles.get(listing.ownerId())), "cell-title")));
+            people.getChildren().add(Components.card(text("user.jobs.owner"), person(loaded, listing.ownerId())));
         }
         listing.walkerId().ifPresent(walker -> {
-            VBox card = Components.card(text("user.jobs.walker"),
-                    Components.label(name(loaded.profiles.get(walker)) + rating(loaded.ratings.get(walker)), "cell-title"));
+            VBox card = Components.card(text("user.jobs.walker"), person(loaded, walker));
             listing.walkerRating().ifPresent(stars -> card.getChildren().add(Components.wrapped(
                     text("user.jobs.rated", "★".repeat(stars) + "☆".repeat(5 - stars))
                             + (listing.walkerReview().isBlank() ? "" : "\n“" + listing.walkerReview() + "”"))));
@@ -232,7 +230,7 @@ public final class MyJobsPage extends UserPage {
             if (offer.status() == WalkOffer.Status.WITHDRAWN) {
                 continue;
             }
-            Label who = Components.label(name(loaded.profiles.get(offer.walkerId())) + rating(loaded.ratings.get(offer.walkerId())), "cell-title");
+            Label who = person(loaded, offer.walkerId());
             Label price = Components.label(text("walk.per_hour", money(offer.priceFor(listing.details()))), "card-title");
             VBox text = new VBox(4, who, price);
             if (!offer.message().isBlank()) {
@@ -439,8 +437,13 @@ public final class MyJobsPage extends UserPage {
         return profile == null || profile.fullName().isBlank() ? text("user.jobs.unknown") : profile.fullName();
     }
 
-    private static String rating(WalkerRating rating) {
-        return rating == null ? "" : "   ★ " + rating.average().toPlainString() + " (" + rating.count() + ")";
+    private Label person(People loaded, UUID userId) {
+        MemberStats stats = loaded.ratings.get(userId);
+        String stars = stats != null && stats.showRating()
+                ? "   " + text("user.profile.stat_stars", stats.average().orElseThrow().toPlainString()) : "";
+        Label who = Components.label(name(loaded.profiles.get(userId)) + stars, "cell-title");
+        PersonLinks.bind(who, context, userId);
+        return who;
     }
 
     private String duration(int minutes) {
@@ -455,7 +458,7 @@ public final class MyJobsPage extends UserPage {
         return (plain.scale() < 0 ? plain.setScale(0) : plain).toPlainString();
     }
 
-    private record People(List<WalkOffer> offers, Map<UUID, PublicProfile> profiles, Map<UUID, WalkerRating> ratings) {
+    private record People(List<WalkOffer> offers, Map<UUID, PublicProfile> profiles, Map<UUID, MemberStats> ratings) {
     }
 
     private final class JobCell extends ListCell<WalkListing> {

@@ -82,6 +82,7 @@ public final class Codes {
             case "chat.own_listing" -> R.string.chat_own_listing;
             case "account.admin" -> R.string.account_admin;
             case "account.delete_failed" -> R.string.account_delete_failed;
+            case "listing.delete_failed", "listing.delete_closed" -> R.string.listing_delete_failed;
             case "report.reason" -> R.string.report_reason;
             case "report.self" -> R.string.report_self;
             case "report.rate_limited" -> R.string.report_rate_limited;

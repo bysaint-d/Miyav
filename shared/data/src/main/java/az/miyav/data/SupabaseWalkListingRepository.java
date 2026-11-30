@@ -33,7 +33,7 @@ import java.util.UUID;
 public final class SupabaseWalkListingRepository implements WalkListingRepository {
     static final String SELECT = "id,owner_id,pet_name,pet_species,starts_at,duration_minutes,price_per_hour,city,"
             + "latitude,longitude,location_name,notes,status,walker_id,agreed_price_per_hour,created_at,pet_id,pet_photo_path,"
-            + "walker_rating,walker_review";
+            + "walker_rating,walker_review,cancel_reason,cancelled_by,cancelled_at";
     private static final java.util.regex.Pattern PHOTO_PATH = java.util.regex.Pattern.compile(
             "[0-9a-f-]{36}/[0-9a-f-]{36}/[0-9a-f-]{36}\\.jpg");
     private static final String OFFER_SELECT = "id,listing_id,walker_id,message,status,price_per_hour,created_at";
@@ -42,6 +42,8 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
     private static final Type COVER_ROWS = new TypeToken<List<CoverRow>>() {
     }.getType();
     private static final Type OFFER_ROWS = new TypeToken<List<OfferRow>>() {
+    }.getType();
+    private static final Type STAT_ROWS = new TypeToken<List<StatsRow>>() {
     }.getType();
     private static final Type RATING_ROWS = new TypeToken<List<RatingRow>>() {
     }.getType();
@@ -53,16 +55,40 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
 
     @Override
     public List<WalkListing> findOpen(PetSpecies species, String city, int limit, int offset, AuthSession viewer) {
+        return listings(client.send("GET", openQuery(species, city, null, "starts_at.asc", limit, offset, true), viewer, null));
+    }
+
+    @Override
+    public List<WalkListing> findRecent(int limit, AuthSession viewer) {
+        return listings(client.send("GET", openQuery(null, null, null, "created_at.desc", limit, 0, false), viewer, null));
+    }
+
+    @Override
+    public List<WalkListing> findFiltered(PetSpecies species, String city, String search, int limit, int offset, AuthSession viewer) {
+        return listings(client.send("GET", openQuery(species, city, search, "starts_at.asc", limit, offset, true), viewer, null));
+    }
+
+    private static String openQuery(PetSpecies species, String city, String search, String order, int limit, int offset, boolean upcoming) {
         StringBuilder path = new StringBuilder("/rest/v1/walk_listings?select=").append(SELECT)
-                .append("&status=eq.open&starts_at=gt.").append(encode(Instant.now().minusSeconds(1800).toString()))
-                .append("&order=starts_at.asc&limit=").append(limit).append("&offset=").append(offset);
+                .append("&status=eq.open");
+        if (upcoming) {
+            path.append("&starts_at=gt.").append(encode(Instant.now().minusSeconds(1800).toString()));
+        }
+        path.append("&order=").append(order).append("&limit=").append(limit).append("&offset=").append(offset);
         if (species != null) {
             path.append("&pet_species=eq.").append(species.databaseValue());
         }
         if (city != null) {
             path.append("&city=eq.").append(encode(city));
         }
-        return listings(client.send("GET", path.toString(), viewer, null));
+        String query = SupabasePetRepository.sanitize(search);
+        if (!query.isEmpty()) {
+            String like = encode("*" + query + "*");
+            path.append("&or=(pet_name.ilike.").append(like)
+                    .append(",notes.ilike.").append(like)
+                    .append(",city.ilike.").append(like).append(")");
+        }
+        return path.toString();
     }
 
     @Override
@@ -114,8 +140,49 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
     }
 
     @Override
+    public void cancelWithReason(AuthSession session, UUID listingId, String reason) {
+        requireSession(session);
+        JsonObject body = new JsonObject();
+        body.addProperty("p_listing", listingId.toString());
+        body.addProperty("p_reason", reason == null ? "" : reason);
+        rpc(session, "cancel_walk_listing", body);
+    }
+
+    @Override
+    public void reopen(AuthSession session, UUID listingId) {
+        requireSession(session);
+        JsonObject body = new JsonObject();
+        body.addProperty("status", WalkListingStatus.OPEN.databaseValue());
+        HttpExchange response = client.send(
+                "PATCH",
+                "/rest/v1/walk_listings?id=eq." + listingId + "&owner_id=eq." + session.userId()
+                        + "&status=eq.cancelled&select=" + SELECT,
+                session,
+                body.toString(),
+                Map.of("Prefer", "return=representation")
+        );
+        single(response);
+    }
+
+    @Override
     public void complete(AuthSession session, UUID listingId) {
         finish(session, listingId, WalkListingStatus.COMPLETED);
+    }
+
+    @Override
+    public void deleteOwned(AuthSession session, UUID listingId) {
+        requireSession(session);
+        HttpExchange response = client.send(
+                "DELETE",
+                "/rest/v1/walk_listings?id=eq." + listingId + "&owner_id=eq." + session.userId()
+                        + "&status=in.(cancelled,completed)",
+                session,
+                null,
+                Map.of("Prefer", "return=representation")
+        );
+        if (response.status() / 100 != 2 || response.body() == null || response.body().isBlank() || "[]".equals(response.body().trim())) {
+            throw new PersistenceException("listing.delete_failed");
+        }
     }
 
     @Override
@@ -216,6 +283,79 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
         return result;
     }
 
+    @Override
+    public List<az.miyav.domain.walk.MemberStats> memberStats(AuthSession session, java.util.Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return List.of();
+        }
+        com.google.gson.JsonArray users = new com.google.gson.JsonArray();
+        for (UUID id : userIds) {
+            if (id != null) {
+                users.add(id.toString());
+            }
+        }
+        if (users.isEmpty()) {
+            return List.of();
+        }
+        JsonObject body = new JsonObject();
+        body.add("p_users", users);
+        HttpExchange response = client.send("POST", "/rest/v1/rpc/member_stats", session, body.toString());
+        if (response.status() == 404) {
+            return legacyMemberStats(session, userIds);
+        }
+        if (response.status() / 100 != 2) {
+            throw PostgrestErrors.from(response);
+        }
+        List<StatsRow> rows = client.gson().fromJson(response.body(), STAT_ROWS);
+        List<az.miyav.domain.walk.MemberStats> result = new ArrayList<>();
+        for (StatsRow row : rows == null ? List.<StatsRow>of() : rows) {
+            if (row.user_id != null) {
+                result.add(new az.miyav.domain.walk.MemberStats(UUID.fromString(row.user_id), row.average, row.ratings, row.completed));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Same figures as {@code member_stats} while that function is not deployed yet:
+     * stars from {@code walker_ratings}, completed walks from the signed-in member's wallet.
+     */
+    private List<az.miyav.domain.walk.MemberStats> legacyMemberStats(AuthSession session, java.util.Collection<UUID> userIds) {
+        if (session == null) {
+            return List.of();
+        }
+        java.util.Map<UUID, WalkerRating> ratings = new java.util.HashMap<>();
+        for (WalkerRating rating : walkerRatings(session, userIds)) {
+            ratings.put(rating.walkerId(), rating);
+        }
+        int ownCompleted = userIds.contains(session.userId()) ? ownCompletedWalks(session) : 0;
+        List<az.miyav.domain.walk.MemberStats> result = new ArrayList<>();
+        for (UUID id : userIds) {
+            WalkerRating rating = ratings.get(id);
+            int completed = id.equals(session.userId()) ? ownCompleted : 0;
+            int count = rating == null ? 0 : rating.count();
+            java.math.BigDecimal average = rating == null ? null : rating.average();
+            az.miyav.domain.walk.MemberStats stats = new az.miyav.domain.walk.MemberStats(id, average, count, completed);
+            if (stats.showRating() || stats.showCompleted()) {
+                result.add(stats);
+            }
+        }
+        return result;
+    }
+
+    private int ownCompletedWalks(AuthSession session) {
+        HttpExchange response = client.send("POST", "/rest/v1/rpc/my_wallet", session, "{}");
+        if (response.status() / 100 != 2) {
+            return 0;
+        }
+        List<WalletRow> rows = client.gson().fromJson(response.body(), new TypeToken<List<WalletRow>>() {
+        }.getType());
+        if (rows == null || rows.isEmpty() || rows.get(0).completed == null) {
+            return 0;
+        }
+        return rows.get(0).completed;
+    }
+
     private void finish(AuthSession session, UUID listingId, WalkListingStatus status) {
         requireSession(session);
         JsonObject body = new JsonObject();
@@ -296,7 +436,9 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
                     WalkListingStatus.fromDatabase(row.status), row.walker_id == null ? null : UUID.fromString(row.walker_id),
                     row.agreed_price_per_hour, row.created_at == null ? null : Timestamps.parse(row.created_at))
                     .withPetPhoto(row.pet_photo_path)
-                    .withWalkerRating(row.walker_rating, row.walker_review));
+                    .withWalkerRating(row.walker_rating, row.walker_review)
+                    .withCancellation(row.cancel_reason, row.cancelled_by == null ? null : UUID.fromString(row.cancelled_by),
+                            row.cancelled_at == null ? null : Timestamps.parse(row.cancelled_at)));
         }
         return result;
     }
@@ -387,12 +529,26 @@ public final class SupabaseWalkListingRepository implements WalkListingRepositor
         String pet_photo_path;
         Integer walker_rating;
         String walker_review;
+        String cancel_reason;
+        String cancelled_by;
+        String cancelled_at;
     }
 
     private static final class RatingRow {
         String user_id;
         BigDecimal average;
         int ratings;
+    }
+
+    private static final class StatsRow {
+        String user_id;
+        BigDecimal average;
+        int ratings;
+        int completed;
+    }
+
+    private static final class WalletRow {
+        Integer completed;
     }
 
     private static final class CoverRow {
